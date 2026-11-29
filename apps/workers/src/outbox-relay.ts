@@ -1,5 +1,5 @@
 import { prisma } from '@repo/db/client';
-import { notificationQueue } from "@repo/queue";
+import { notificationQueue, webhookQueue } from "@repo/queue";
 
 
 async function fetchUnpublishedEvents() {
@@ -16,27 +16,46 @@ async function fetchUnpublishedEvents() {
     return events;
 }
 
+export async function publishOutboxEvent(event: {
+    id: string;
+    type: string;
+    payLoad: string;
+}): Promise<boolean> {
+    const payload = JSON.parse(event.payLoad);
 
-async function publishEvents() {
+    if (event.type === "TRANSFER_COMPLETED") {
+        await notificationQueue.add(
+            "transfer-notification",
+            { eventId: event.id, ...payload },
+            { jobId: event.id }
+        );
+    } else if (event.type === "ONRAMP_SETTLED") {
+        await webhookQueue.add(
+            "onramp-webhook",
+            { eventId: event.id, ...payload },
+            { jobId: event.id }
+        );
+    } else {
+        console.error(`Unknown outbox event type "${event.type}" for event ${event.id}`);
+        return false;
+    }
+
+    // Mark the event as published in the database
+    await prisma.outBox.update({
+        where: { id: event.id },
+        data: { publishedAt: new Date() },
+    });
+
+    return true;
+}
+
+export async function publishEvents() {
     try {
         const events = await fetchUnpublishedEvents();
 
         for (const event of events) {
             try {
-                const payload = JSON.parse(event.payLoad);
-                
-                // Add the event to the notification queue for processing 
-                await notificationQueue.add(
-                    "transfer-notification",
-                    { eventId: event.id, ...payload },
-                    { jobId: event.id }
-                );
-
-                // Mark the event as published in the database
-                await prisma.outBox.update({
-                    where: { id: event.id },
-                    data: { publishedAt: new Date() },
-                });
+                await publishOutboxEvent(event);
             } catch (err) {
                 console.error(`Failed to publish event ${event.id}`, err);
                 // leave publishedAt null -> it gets retried next poll
@@ -54,5 +73,6 @@ async function main() {
     }
 }
 
-
-main().catch(console.error);
+if (process.env.DISABLE_WORKER_AUTOSTART !== "true") {
+    main().catch(console.error);
+}
