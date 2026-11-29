@@ -60,7 +60,7 @@ export async function settleOnrampWebhook(token: string): Promise<OnrampWebhookR
           eventId,
           type: "TRANSFER_RECEIVED",
           title: "Deposit Successful",
-          message: `Deposit of ₹${(transaction.amount / 100).toFixed(2)} completed via ${transaction.provider}.`,
+          message: `Deposit of ₹${transaction.amount} completed via ${transaction.provider}.`,
         },
       });
 

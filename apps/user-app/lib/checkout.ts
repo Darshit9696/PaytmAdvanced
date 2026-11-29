@@ -113,7 +113,7 @@ export async function executeMerchantCheckout({
         throw new CheckoutError("User wallet not found.", 404);
       }
       throw new CheckoutError(
-        `Insufficient wallet balance. You have ₹${Number(userWallet.balance).toFixed(2)}, but ₹${Number(currentTx.amount).toFixed(2)} is required.`,
+        `Insufficient wallet balance. You have ₹${userWallet.balance}, but ₹${currentTx.amount} is required.`,
         400
       );
     }

@@ -159,8 +159,8 @@ export async function performTransfer(params: TransferParams): Promise<TransferR
         return txn;
       },
       {
-        maxWait: 180000,
-        timeout: 180000,
+        maxWait: 10000,
+        timeout: 15000,
       }
     );
 
