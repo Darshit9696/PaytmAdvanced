@@ -11,12 +11,14 @@ A simulated multi-portal digital payments monorepo modeling consumer wallets, P2
 
 ## Screenshots / Demo
 
-> *Status: No screenshots or live deployment URL exist in the repository yet.*
+> *Screenshots and a live deployment URL are currently unavailable.*
 
-- **TODO — Consumer Dashboard & Analytics:** Add screenshot of `user-app` (`/dashboard`)
-- **TODO — P2P Transfer Flow:** Add screenshot of `user-app` (`/dashboard/transfer`)
-- **TODO — Merchant Dashboard & Revenue Chart:** Add screenshot of `merchant-app` (`/dashboard`)
-- **TODO — Merchant QR Checkout:** Add screenshot of `merchant-app` QR modal and `user-app` (`/pay`)
+Replace the `TODO` placeholders below once screenshots are captured (e.g., under `docs/screenshots/`):
+
+- **TODO — Consumer Dashboard & Analytics:** `user-app` (`/dashboard`)
+- **TODO — P2P Transfer Flow:** `user-app` (`/dashboard/transfer`)
+- **TODO — Merchant Dashboard & Revenue Chart:** `merchant-app` (`/dashboard`)
+- **TODO — Merchant QR Checkout:** `merchant-app` QR modal and `user-app` (`/pay`)
 
 ---
 
@@ -45,8 +47,8 @@ flowchart LR
     end
 
     subgraph Infra["Data & Queues"]
-        DB[("PostgreSQL (@repo/db)")]
-        Redis[("Redis / BullMQ (@repo/queue)")]
+        DB[("PostgreSQL")]
+        Redis[("Redis / BullMQ")]
     end
 
     Merchant -- "QR transactionId" --> User
@@ -55,7 +57,8 @@ flowchart LR
     Merchant --> DB
     Bank -- "ONRAMP_SETTLED OutBox" --> DB
     Workers -- "Poll OutBox" --> DB
-    Workers <--> Redis
+    Workers --> Redis
+    Redis --> Workers
     Workers -- "POST /api/webhook" --> User
     Bank -- "POST /api/offramp-webhook" --> User
 ```
@@ -74,17 +77,17 @@ flowchart LR
 
 ```mermaid
 sequenceDiagram
-    participant Bank as bank-app (/api/pay)
-    participant DB as PostgreSQL (OutBox)
+    participant Bank as bank-app
+    participant DB as PostgreSQL
     participant Relay as outbox-relay
-    participant Worker as webhook-worker (BullMQ)
-    participant User as user-app (/api/webhook)
+    participant Worker as webhook-worker
+    participant User as user-app
 
-    Bank->>DB: Tx: Processing->Success, debit BankAccount, insert ONRAMP_SETTLED
+    Bank->>DB: Commit Processing to Success, debit BankAccount, insert ONRAMP_SETTLED
     Relay->>DB: Poll unpublished OutBox (2s)
-    Relay->>Worker: Enqueue webhookQueue ("onramp-webhook", jobId=event.id)
-    Worker->>User: POST { token } + x-webhook-secret (exponential backoff, 5 attempts)
-    User->>DB: Tx: insert Notification(eventId, userId) + increment Wallet
+    Relay->>Worker: Enqueue webhookQueue onramp-webhook
+    Worker->>User: POST token + x-webhook-secret (5 retries, exponential backoff)
+    User->>DB: Commit Notification eventId + increment Wallet
 ```
 
 ### 3. Bank Off-Ramp (Withdrawal)
@@ -101,11 +104,22 @@ sequenceDiagram
 
 - **Transaction Boundaries & Consistency:** Interactive `prisma.$transaction` blocks wrap multi-table mutations, while conditional `updateMany` predicates (`balance >= amount`, `status: "PENDING"`, `status: "Processing"`) enforce non-negative balances and valid state transitions at the row level (transactions alone under Postgres `READ COMMITTED` do not prevent read-then-write overdrafts without conditional writes or locks).
 - **Idempotency & Race Handling:** P2P transfers enforce `(senderId, idempotencyKey)` uniqueness and reject mismatched payload retries (`422`); on-ramp webhook credits rely on a unique constraint on `Notification(eventId, userId)` so re-delivered webhooks never double-credit.
-- **Authentication vs. Authorization Isolation:** `user-app` (`next-auth.user-session-token`, role `USER`) and `merchant-app` (`next-auth.merchant-session-token`, role `MERCHANT`) isolate NextAuth JWT sessions, while API routes explicitly authorize `session.user.role` (e.g., `/api/merchant/transaction` returns `401` unauthenticated, `403` non-merchant).
+- **Session Isolation & Role-Based Authorization:** `user-app` (`next-auth.user-session-token`, role `USER`) and `merchant-app` (`next-auth.merchant-session-token`, role `MERCHANT`) isolate NextAuth JWT sessions, while API routes explicitly authorize `session.user.role` (e.g., `/api/merchant/transaction` returns `401` unauthenticated, `403` non-merchant).
 - **Webhook Authentication & Retries:** Webhook endpoints authenticate callers separately from idempotency using `x-webhook-secret` compared via `crypto.timingSafeEqual` on SHA-256 digests ([apps/user-app/lib/webhook-auth.ts](apps/user-app/lib/webhook-auth.ts)). Non-2xx responses cause `webhook-worker` to throw so BullMQ retries (5 attempts, 2s exponential backoff; failed jobs retained via `removeOnFail: false`).
 - **Input Validation:** Shared Zod schemas ([apps/user-app/lib/schemas.ts](apps/user-app/lib/schemas.ts), [apps/merchant-app/lib/schemas.ts](apps/merchant-app/lib/schemas.ts)) validate integer amounts (`1`–`1,000,000`) and string bounds across financial and signup routes.
-- **Prisma Pooling & Measured Concurrency (`maxWait: 10s`, `timeout: 15s`):** [packages/db/src/index.ts](packages/db/src/index.ts) caches `PrismaClient` on `globalThis` in development. Under `scripts/load-transfers.ts` (200 concurrent transfers), local Windows PostgreSQL 18.3 (`connection_limit=50&pool_timeout=30&connect_timeout=30`) achieved `178/200` (2 wallets, `p50 302.2 ms`, `p95/p99 ~10.06s`, `₹0` drift) and `184/200` (20 wallets, `p50 234.9 ms`, `p95/p99 ~10.08s`, `₹0` drift) with remaining failures due to `[P2028]` 10s queue waits; remote free-tier Neon WAN (`connection_limit=20`) achieved `27/200` (2 wallets, `p50 10.23s`, `173x P2028`) and `73/200` (20 wallets, `p50 10.38s`, `127x P2028`) due to WAN RTT and pool queueing.
+- **Prisma Pooling:** [packages/db/src/index.ts](packages/db/src/index.ts) caches `PrismaClient` on `globalThis` in development to prevent connection exhaustion across Next.js Fast Refresh reloads.
 - **Rate Limiting:** Sliding-window limits protect auth, financial, merchant, and bank routes via process-local `Map` storage (`lib/rate-limit.ts`).
+
+### Concurrency Benchmark (`scripts/load-transfers.ts`, `maxWait: 10s`, `timeout: 15s`)
+
+| Environment | Workload (200 concurrent) | Succeeded | Failed | Latency (p50 / p95 / p99) | Drift |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Local Windows PostgreSQL 18.3 (`connection_limit=50`, `pool_timeout=30`, `connect_timeout=30`) | 2 wallets | `178 / 200` | `22` (`[P2028]` unable to start tx within 10s) | `302.2 / 10056.5 / 10057.0 ms` | `₹0` |
+| Local Windows PostgreSQL 18.3 (`connection_limit=50`, `pool_timeout=30`, `connect_timeout=30`) | 20 wallets | `184 / 200` | `16` (`[P2028]` unable to start tx within 10s) | `234.9 / 10081.2 / 10082.7 ms` | `₹0` |
+| Remote Neon Free-Tier WAN (`ap-southeast-1`, `connection_limit=20`, `pool_timeout=180`) | 2 wallets | `27 / 200` | `173` (`166x P2028` start > 10s, `7x P2028` tx > 15s) | `10233.1 / 15933.7 / 16992.1 ms` | `₹0` |
+| Remote Neon Free-Tier WAN (`ap-southeast-1`, `connection_limit=20`, `pool_timeout=180`) | 20 wallets | `73 / 200` | `127` (`127x P2028` unable to start tx within 10s) | `10381.3 / 11073.7 / 12966.0 ms` | `₹0` |
+
+`P2028` occurs when Prisma's interactive `$transaction` queue wait exceeds `maxWait: 10s` or in-flight execution exceeds `timeout: 15s`. Locally (`127.0.0.1`), sub-millisecond RTT yields `~235–302 ms` median latency with `16–22` queued callers hitting the 10s start timeout under a cold 200-way burst; over remote Neon WAN, multi-query round-trips per transaction plus `connection_limit=20` and hot 2-row lock serialization push median latency past `10s`.
 
 ---
 
@@ -116,7 +130,7 @@ sequenceDiagram
 - **Single outbox poller:** `outbox-relay.ts` polls every 2s without `FOR UPDATE SKIP LOCKED`; only one relay instance should run. *Planned: Multi-worker safe claiming.*
 - **No dead-letter queue (DLQ):** Exhausted BullMQ jobs stay in the failed set (`removeOnFail: false`) without a separate DLQ processor. *Planned: DLQ & replay tooling.*
 - **Bank display mismatch:** `onramp`/`off-ramp` routes default `provider` to `"HDFC"` and `bank-app` UI labels show `"HDFC Bank"` even when seeded peer accounts list ICICI/SBI/Axis.
-- **Unused `@repo/store` & high-burst timeouts:** `@repo/store` is not wired into the apps; 200-way cold bursts hit `P2028` `maxWait` timeouts on `13–22` requests locally and more over Neon WAN (`concurrency.test.ts` exits `1` strictly on non-balance errors). *Planned: Live deployment & query/pool tuning.*
+- **Unused `@repo/store` & high-burst timeouts:** `@repo/store` is not wired into the apps; 200-way cold bursts hit `P2028` `maxWait` timeouts locally (`16–22` of `200` in `load-transfers.ts`, `13` of `200` in `concurrency.test.ts`, which exits `1` strictly on non-balance errors) and more over Neon WAN. *Planned: Live deployment & query/pool tuning.*
 
 ---
 
@@ -135,7 +149,7 @@ sequenceDiagram
 
 ## Repository Structure
 
-```text
+```
 paytm-advanced-app/
 ├── .github/workflows/ci.yml
 ├── apps/
@@ -216,4 +230,4 @@ npm run lint
 
 ## License
 
-ISC (declared in `packages/db/package.json`; no root `LICENSE` file is currently present).
+No repository-wide `LICENSE` file is currently present in the root directory. Individual workspace packages declare `ISC` (`packages/db/package.json`) and `MIT` (`packages/typescript-config/package.json`); add a root `LICENSE` file if a uniform monorepo license is intended.
