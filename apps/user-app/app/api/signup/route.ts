@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcrypt";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@repo/db/client";
-import { seedUserData } from "@/lib/seed-user";
 import { checkRateLimit, rateLimitPresets } from "@/lib/rate-limit";
 import { formatZodError, userSignupSchema } from "@/lib/schemas";
 
@@ -89,13 +88,6 @@ export const POST = async (request: Request) => {
 
           return createdUser;
     });
-
-    // 10. Automatically inject realistic starter demo data
-    try {
-      await seedUserData(user.id);
-    } catch (seedError) {
-      console.error("Auto-seeding demo data failed for new user:", seedError);
-    }
 
     return NextResponse.json(
       { message: "Signed up successfully", msg: "Signed up successfully" },
