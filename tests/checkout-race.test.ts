@@ -1,3 +1,4 @@
+import "./test-db-guard";
 import crypto from "node:crypto";
 import { prisma } from "../packages/db/src/index";
 import { executeMerchantCheckout } from "../apps/user-app/lib/checkout";

@@ -1,3 +1,4 @@
+import "./test-db-guard";
 import { prisma, performTransfer } from "../packages/db/src/index";
 import crypto from "node:crypto";
 

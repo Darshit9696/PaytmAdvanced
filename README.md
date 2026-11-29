@@ -1,309 +1,273 @@
 # PayPulse
 
 > [!IMPORTANT]
-> ### ⚠️ SIMULATOR ENVIRONMENT — NO REAL MONEY INVOLVED
+> ### SIMULATOR ENVIRONMENT — NO REAL MONEY INVOLVED
 > **PayPulse is a full-stack payments systems simulator and educational fintech prototype.**
-> All digital wallets, rupee balances (`₹`), transaction records, bank accounts, and merchant settlements are **purely virtual mock representations** designed for architecture exploration and testing.
+> All digital wallets, rupee balances (`₹`, stored as whole-rupee integers), transaction records, bank accounts, and merchant settlements are **virtual mock representations** for architecture exploration and testing.
 > - **Zero real financial institutions** or actual payment gateways are connected.
 > - **Zero real money** is debited, transferred, or credited.
-> - **No real credit/debit cards or sensitive banking secrets** should ever be entered into the system.
+> - **No real credit/debit cards or banking credentials** should ever be entered into the system.
 
-PayPulse is a full-stack digital payments platform inspired by applications such as Paytm, designed to explore wallet transactions, merchant payments, simulated banking integrations, analytics, and payment-system engineering. Built as a TypeScript monorepo using Turborepo, Next.js, and PostgreSQL, the project models real-world payment lifecycles across distinct consumer, merchant, and banking domains.
+PayPulse is a full-stack digital payments monorepo (Turborepo, Next.js, TypeScript, Prisma/PostgreSQL, Redis/BullMQ) modeling consumer wallets, peer-to-peer transfers, simulated external banking gateways, merchant dynamic QR checkout, and asynchronous outbox/worker settlement.
 
 **Repository:** [https://github.com/Darshit9696/PaytmAdvanced](https://github.com/Darshit9696/PaytmAdvanced)
 
 ---
 
-## ⚡ Demo Accounts (No Sign Up Required)
+## Demo Accounts (Pre-Seeded)
 
-Pre-seeded accounts are provided for instant testing of all consumer wallet, peer transfer, and merchant portal features. **Both login pages include one-click auto-fill buttons** so you do not even have to type credentials manually.
+Pre-seeded accounts are included for local exploration (`npm run db:seed`), and both login portals provide one-click demo credential autofill.
 
-### 📱 Consumer Wallet App (`http://localhost:3000/login`)
+### Consumer Wallet App (`http://localhost:3000/login`)
 
-| User Name | Mobile Number | Password | Starting Wallet | Linked Bank Account | Purpose / Best For |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Aryan Patel** *(Primary)* | `9876543210` | `demo123` | **₹18,500** | HDFC (`ACC123456789012`, ₹50k) | Main wallet user, populated spending categories, analytics, P2P transfers |
-| **Neha Sharma** *(Peer)* | `8765432109` | `demo123` | **₹12,400** | ICICI (`ACC987654321098`, ₹40k) | Transfer recipient, peer testing in separate browser / incognito window |
-| **Rahul Verma** *(Peer)* | `7654321098` | `demo123` | **₹8,500** | SBI (`ACC112233445566`, ₹30k) | Group split peer, contact list interactions |
-| **Priya Mehta** *(Peer)* | `6543210987` | `demo123` | **₹9,500** | Axis (`ACC445566778899`, ₹25k) | Additional peer recipient for transfer history testing |
+| User Name | Mobile Number | Password | Starting Wallet | Linked Bank Account |
+| :--- | :--- | :--- | :--- | :--- |
+| **Aryan Patel** *(Primary)* | `9876543210` | `demo123` | **₹18,500** | HDFC (`ACC123456789012`, ₹50,000) |
+| **Neha Sharma** *(Peer)* | `8765432109` | `demo123` | **₹12,400** | ICICI (`ACC987654321098`, ₹40,000) |
+| **Rahul Verma** *(Peer)* | `7654321098` | `demo123` | **₹8,500** | SBI (`ACC112233445566`, ₹30,000) |
+| **Priya Mehta** *(Peer)* | `6543210987` | `demo123` | **₹9,500** | Axis (`ACC445566778899`, ₹25,000) |
 
-### 🏪 Merchant Business Portal (`http://localhost:3002/login`)
+### Merchant Business Portal (`http://localhost:3002/login`)
 
-| Business Name | Owner Name | Email | Password | Starting Balance | Purpose / Best For |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Apex Electronics & Retail** | Rajesh Keshwala | `merchant@paypulse.demo` | `demo123` | **₹25,000** | Primary merchant portal, dynamic QR generator, 7-day revenue charts |
-| **Campus Cafe & Lounge** | Priya Mehta | `cafe@paypulse.demo` | `demo123` | **₹15,000** | Secondary merchant terminal for multi-vendor checkout simulation |
+| Business Name | Owner Name | Email | Password | Starting Balance |
+| :--- | :--- | :--- | :--- | :--- |
+| **Apex Electronics & Retail** | Rajesh Keshwala | `merchant@paypulse.demo` | `demo123` | **₹25,000** |
+| **Campus Cafe & Lounge** | Priya Mehta | `cafe@paypulse.demo` | `demo123` | **₹15,000** |
 
-> [!TIP]
-> **To re-seed or reset all demo accounts to their default balances at any time:**
-> ```bash
-> npm run db:seed
-> ```
-
----
-
-## Highlights
-
-- **P2P Wallet Transfers** — Executes balance transfers between users within transactional database boundaries and dispatches reciprocal transaction notifications.
-- **Simulated Bank On-Ramp & Off-Ramp** — External banking gateway (`bank-app`) that issues tokenized deposit and payout sessions settled through asynchronous webhook callbacks.
-- **Merchant QR Payments** — Generates transaction-specific SVG QR codes with customer checkout powered by in-browser camera scanning (`html5-qrcode`) and multi-pass image upload decoding (`jsqr`).
-- **Financial & Merchant Analytics** — Aggregates monthly spend/income, category breakdowns, and top recipients for consumers, alongside 7-day revenue velocity and payment success metrics for merchants.
-- **Session & Identity Isolation** — Separates personal user and business merchant accounts using role-specific NextAuth JWT sessions and isolated session cookies to avoid collision during local development.
-- **Calm Dark & Light Theme** — Full-fidelity theme system with warm stone light mode and carbon dark mode, persistent across tabs, with zero flash of unstyled theme (FOUC) and dedicated toggle controls.
-- **Shared Database Client Package** — Centralizes Prisma schema migrations and client instantiation in a shared package with global connection pooling to prevent exhaustion across Next.js Fast Refresh cycles.
+```bash
+npm run db:seed
+```
 
 ---
 
 ## Architecture
 
-The system is organized as a Turborepo monorepo dividing responsibilities across three functional applications and shared packages. Each application runs independently to model distinct domains (consumer wallet, external bank gateway, and merchant portal).
-
 ```mermaid
 flowchart TD
     subgraph Apps["Applications (apps/)"]
-        UserApp["user-app (:3000)<br/>Personal Wallet, P2P Transfers,<br/>QR Scanner, Spending Analytics"]
-        BankApp["bank-app (:3001)<br/>Simulated NetBanking Gateway,<br/>Account Debit/Credit, Webhook Dispatcher"]
-        MerchantApp["merchant-app (:3002)<br/>Business Portal, Payment Requests,<br/>QR Generator, Revenue Analytics"]
-        DocsApp["docs (:3003)<br/>Architecture & Internal Documentation"]
+        UserApp["user-app (:3000)<br/>Wallet, P2P Transfers, QR Pay, Analytics"]
+        BankApp["bank-app (:3001)<br/>Simulated NetBanking Gateway"]
+        MerchantApp["merchant-app (:3002)<br/>Merchant Portal, Dynamic QR, Revenue Charts"]
+        Workers["workers<br/>Outbox Relay, Notification Worker, Webhook Worker"]
+        DocsApp["docs (:3003)<br/>Monorepo Documentation"]
     end
 
     subgraph Packages["Shared Packages (packages/)"]
-        RepoDB["@repo/db<br/>Prisma Client Singleton & Migrations"]
-        RepoStore["@repo/store<br/>Shared Client State (Zustand)"]
+        RepoDB["@repo/db<br/>Prisma Schema, Migrations, Client, Transfer Engine"]
+        RepoQueue["@repo/queue<br/>IORedis Connection & BullMQ Queues"]
         RepoUI["@repo/ui<br/>Shared UI Components"]
-        RepoConfig["@repo/eslint-config<br/>@repo/typescript-config"]
+        RepoStore["@repo/store<br/>Shared Zustand Package (unused)"]
     end
 
-    subgraph Storage["Database"]
-        Postgres[("PostgreSQL / Neon<br/>ACID Relational Storage")]
+    subgraph Infra["Backing Infrastructure"]
+        Postgres[("PostgreSQL 16<br/>Wallets, Transactions, OutBox")]
+        Redis[("Redis 7<br/>BullMQ Queues & Retries")]
     end
 
     UserApp --> RepoDB
     BankApp --> RepoDB
     MerchantApp --> RepoDB
+    Workers --> RepoDB
+    Workers --> RepoQueue
     RepoDB --> Postgres
+    RepoQueue --> Redis
 
-    DocsApp -.-> RepoUI
-    DocsApp -.-> RepoConfig
-    UserApp -.-> RepoStore
-
-    %% Flows
-    UserApp -- "1. On-ramp Token" --> BankApp
-    BankApp -- "2. Webhook Callback (/api/webhook)" --> UserApp
-    BankApp -- "3. Off-ramp Webhook (/api/offramp-webhook)" --> UserApp
-    MerchantApp -- "QR Data (transactionId)" --> UserApp
+    UserApp -- "1. Token redirect (/pay)" --> BankApp
+    BankApp -- "2. ONRAMP_SETTLED via OutBox" --> Postgres
+    Workers -- "3. Webhook POST (/api/webhook)" --> UserApp
+    BankApp -- "Off-ramp confirmation (/api/offramp-webhook)" --> UserApp
+    MerchantApp -- "QR URL (transactionId)" --> UserApp
 ```
-
-### Why Multiple Applications?
-
-- **Domain Separation:** Consumer balances, merchant settlements, and banking operations represent three distinct trust boundaries. Running them as isolated applications prevents accidental coupling of internal logic.
-- **Simulating External Integrations:** In a production payments architecture, the bank net banking gateway and merchant terminals are external third parties. Running `bank-app` on a separate port (`3001`) replicates realistic redirect, settlement, and webhook callback mechanics.
-- **Independent Auth Boundaries:** User and merchant personas maintain completely different onboarding flows, credential structures, and session lifetimes.
 
 ---
 
 ## Core Payment Flows
 
-### 1. Peer-to-Peer (P2P) Transfer
+### 1. Peer-to-Peer (P2P) Transfer (Idempotency + Outbox)
 
-Enables authenticated users to send funds directly to another user's wallet.
+Implemented in [packages/db/src/transfer.ts](packages/db/src/transfer.ts) and [apps/user-app/app/api/transfer/route.ts](apps/user-app/app/api/transfer/route.ts).
 
 ```text
-User 
-  → POST /api/transfer 
-  → Validate session (USER role only) & verify recipient
-  → Check sender balance
-  → prisma.$transaction
-      ├── Increment receiver wallet
-      ├── Decrement sender wallet
-      ├── Insert Transaction passbook record
-      └── Insert dual Notifications (TRANSFER_SENT, TRANSFER_RECEIVED)
-  → Return transfer confirmation
+Client
+  -> POST /api/transfer (Idempotency-Key header + Zod-validated body)
+  -> performTransfer():
+       1. Fast-path lookup on (senderId, idempotencyKey)
+       2. prisma.$transaction (maxWait: 10s, timeout: 15s):
+            - Lock/update wallets in ascending userId order (sId < rId) to prevent deadlocks
+            - Conditional sender debit: balance >= amount
+            - Receiver wallet increment
+            - Insert Transaction row (unique on [senderId, idempotencyKey])
+            - Insert OutBox row (type: "TRANSFER_COMPLETED")
+       3. Catch P2002 race on concurrent identical Idempotency-Key retries and return the committed Transaction
+  -> apps/workers/src/outbox-relay.ts publishes TRANSFER_COMPLETED -> notificationQueue
+  -> apps/workers/src/notification-worker.ts inserts TRANSFER_SENT and TRANSFER_RECEIVED notifications
 ```
 
-Inside [`apps/user-app/app/api/transfer/route.ts`](file:///d:/paytm-advanced-app/apps/user-app/app/api/transfer/route.ts), balance updates execute inside an interactive `prisma.$transaction`. *Note: The preliminary balance check currently occurs before entering the transaction block; see [Current Reliability Limitations](#current-reliability-limitations--roadmap) for the planned row-locking improvements.*
+### 2. Bank On-Ramp (Transactional Outbox + BullMQ Webhook Worker)
 
-### 2. Bank On-Ramp (Deposit)
-
-Simulates depositing money from an external bank account into the user's wallet via a bank gateway and webhook callback.
+Implemented in [apps/user-app/app/api/onramp/route.ts](apps/user-app/app/api/onramp/route.ts), [apps/bank-app/lib/bank-pay.ts](apps/bank-app/lib/bank-pay.ts), [apps/workers/src/outbox-relay.ts](apps/workers/src/outbox-relay.ts), [apps/workers/src/webhook-worker.ts](apps/workers/src/webhook-worker.ts), and [apps/user-app/lib/onramp-webhook.ts](apps/user-app/lib/onramp-webhook.ts).
 
 ```text
-User initiates deposit in user-app
-  → POST /api/onramp
-  → Generate UUID token & insert OnRampTransaction (status: "Processing")
-  → Redirect user to bank gateway (bank-app:3001/pay?token=...)
-  → User confirms bank payment
-  → POST bank-app:3001/api/pay
-      ├── Verify mock BankAccount balance >= amount
-      ├── prisma.$transaction: Decrement BankAccount & mark OnRampTransaction as "Success"
-      └── Dispatch server-to-server POST to user-app:3000/api/webhook
-  → user-app:3000/api/webhook receives token
-  → Validates status == "Success" & increments User Wallet
+User initiates deposit
+  -> POST user-app /api/onramp (Zod-validated positive integer amount)
+  -> Insert OnRampTransaction (status: "Processing") -> redirect to bank-app /pay?token=...
+User authorizes at bank gateway
+  -> POST bank-app /api/pay -> processBankOnrampPayment(token):
+       - If sufficient bank balance:
+           prisma.$transaction:
+             ├── Claim Processing -> Success (updateMany)
+             ├── Conditional BankAccount decrement (balance >= amount)
+             └── Insert OutBox row (type: "ONRAMP_SETTLED", payload: { token })
+       - If insufficient bank balance:
+           Transition Processing -> Failure and create PAYMENT_FAILED Notification
+           (Only Processing -> Success or Processing -> Failure transitions are allowed)
+Outbox & BullMQ delivery
+  -> outbox-relay.ts polls unpublished OutBox rows every 2s
+  -> Routes ONRAMP_SETTLED -> webhookQueue (job name "onramp-webhook", jobId = event.id)
+  -> webhook-worker.ts POSTs { token } with x-webhook-secret header to USER_APP_WEBHOOK_URL
+       - Non-2xx throws so BullMQ retries (5 attempts, exponential backoff starting at 2s)
+       - Failed jobs are retained in Redis (removeOnFail: false)
+  -> POST user-app /api/webhook -> settleOnrampWebhook(token):
+       - Verifies x-webhook-secret via timingSafeEqual
+       - Guards wallet credit in prisma.$transaction with unique Notification(eventId, userId)
 ```
 
-### 3. Bank Off-Ramp (Payout / Withdrawal)
+### 3. Bank Off-Ramp (Withdrawal)
 
-Enables users to withdraw funds from their digital wallet back to their linked bank account.
+Implemented in [apps/user-app/app/api/off-ramp/route.ts](apps/user-app/app/api/off-ramp/route.ts), [apps/bank-app/app/api/payout/route.ts](apps/bank-app/app/api/payout/route.ts), and [apps/user-app/app/api/offramp-webhook/route.ts](apps/user-app/app/api/offramp-webhook/route.ts).
 
-```text
-User initiates withdrawal in user-app
-  → POST /api/off-ramp
-  → Validate balance & insert OffRampTransaction (status: "Processing", UUID token)
-  → Redirect user to bank payout interface (bank-app:3001/payout?token=...)
-  → User confirms payout
-  → POST bank-app:3001/api/payout
-      ├── prisma.$transaction:
-      │     ├── Conditional atomic wallet decrement (balance >= amount)
-      │     ├── Increment BankAccount balance
-      │     └── Update OffRampTransaction status to "Success"
-      └── Dispatch server-to-server POST to user-app:3000/api/offramp-webhook
-  → user-app:3000/api/offramp-webhook confirms settlement
-```
+- `POST /api/off-ramp` validates the request with Zod and creates a `Processing` `OffRampTransaction`.
+- `POST bank-app /api/payout` atomically decrements `Wallet` (`balance >= amount`), increments `BankAccount`, and transitions `Processing -> Success` inside one `prisma.$transaction`, then sends a confirmation POST to `/api/offramp-webhook` (read-only status verification).
 
-### 4. Merchant QR Payment
+### 4. Merchant QR Checkout (Claim-First Race Protection)
 
-Supports in-person and dynamic QR-based merchant checkout.
+Implemented in [apps/merchant-app/app/api/merchant/transaction/route.ts](apps/merchant-app/app/api/merchant/transaction/route.ts) and [apps/user-app/lib/checkout.ts](apps/user-app/lib/checkout.ts).
 
 ```text
-Merchant enters amount & note in merchant-app
-  → POST /api/merchant/transaction
-  → Generates UUID transactionId & inserts MerchantTransaction (status: PENDING)
-  → Renders dynamic SVG QR code (qrcode.react) containing checkout URL
-User scans QR via camera (html5-qrcode) OR uploads image/screenshot (jsqr)
-  → user-app decodes URL and redirects to /pay?transactionId=...
-  → GET /api/payment fetches merchant name and requested amount
-User authorizes payment
-  → POST /api/payment
-  → prisma.$transaction:
-      ├── Re-verify MerchantTransaction is still PENDING (prevents double payment)
-      ├── Decrement User Wallet (ensuring non-negative balance)
-      ├── Increment Merchant balance
-      ├── Update MerchantTransaction to SUCCESS (links customerId)
-      └── Create corresponding Transaction history record
+Merchant creates charge request
+  -> POST merchant-app /api/merchant/transaction (requires MERCHANT session + Zod validation)
+  -> Creates MerchantTransaction (status: PENDING) -> renders checkout QR URL
+Customer scans/uploads QR and authorizes
+  -> POST user-app /api/payment (Zod-validated) -> executeMerchantCheckout():
+       prisma.$transaction:
+         1. FIRST claim MerchantTransaction: updateMany({ where: { transactionId, status: "PENDING" }, data: { status: "SUCCESS", customerId } })
+            (throws if count !== 1 so parallel requests cannot double-charge)
+         2. Conditional user Wallet debit: updateMany({ where: { userId, balance: { gte: amount } }, data: { balance: { decrement: amount } } })
+         3. Increment Merchant balance
+         4. Create corresponding Transaction passbook entry
 ```
 
 ---
 
-## Engineering Decisions
+## Workers
 
-### Atomic Multi-Step Operations (`prisma.$transaction`)
-Financial transfers require all-or-nothing guarantees. The platform wraps balance mutators and record creation in Prisma interactive transactions so that failures (such as missing accounts or invalid states) abort without leaving balances out of sync. For example, in merchant checkout (`/api/payment`), the status is re-read inside the transaction block; if another request has already settled the transaction, the entire block rolls back.
+Background processing lives in `apps/workers` (`@repo/workers`) and uses BullMQ queues defined in [packages/queue/src/queues.ts](packages/queue/src/queues.ts) (`attempts: 5`, exponential backoff `2000ms`, `removeOnComplete: 1000`, `removeOnFail: false`).
 
-### User & Merchant Session Isolation
-Running both user and merchant applications on `localhost` during development introduces cookie collisions when using default cookie names. PayPulse configures dedicated session cookie names:
-- `user-app`: `next-auth.user-session-token` (Role: `USER`)
-- `merchant-app`: `next-auth.merchant-session-token` (Role: `MERCHANT`)
+- `apps/workers/src/outbox-relay.ts`: Polls `outbox_events` (`publishedAt IS NULL`) every 2s and routes `TRANSFER_COMPLETED` to `notificationQueue` and `ONRAMP_SETTLED` to `webhookQueue` (`jobId = event.id`).
+- `apps/workers/src/notification-worker.ts`: Consumes `"notifications"` jobs and inserts `TRANSFER_SENT` / `TRANSFER_RECEIVED` rows (`skipDuplicates: true`).
+- `apps/workers/src/webhook-worker.ts`: Consumes `"webhooks"` jobs and POSTs `{ token }` to `USER_APP_WEBHOOK_URL` with `x-webhook-secret`.
+- `apps/workers/src/index.ts`: Starts all three workers in a single process.
 
-API endpoints in each app enforce role validation (`session.user.role`), preventing merchant credentials from executing consumer transfers or accessing private user analytics.
+Run workers locally:
 
-### Webhook-Driven Settlement Architecture
-Rather than mutating wallet balances directly from the client after a bank page redirect, the application models asynchronous bank webhooks. The simulated bank gateway processes the withdrawal from the mock bank account, marks the transaction record, and delivers a server-to-server HTTP POST payload to `user-app/api/webhook`. This decouples client redirection from monetary settlement.
+```bash
+# Run all workers together (loads ../../.env)
+npm run dev --workspace=@repo/workers
 
-### Prisma Connection Pooling via Singleton Pattern
-Next.js development mode uses Fast Refresh, re-evaluating modules on hot reload. Uncontrolled instantiation (`new PrismaClient()`) would spawn new database connection pools on each reload, exhausting PostgreSQL connection limits. [`packages/db/src/index.ts`](file:///d:/paytm-advanced-app/packages/db/src/index.ts) caches the Prisma client on `globalThis`, pinning the pool to a single persistent instance in development.
+# Or run individual processes
+npm run relay --workspace=@repo/workers
+npm run worker --workspace=@repo/workers
 
-### In-Memory Sliding Window Rate Limiting
-To protect financial mutation endpoints and prevent credential abuse in this multi-tenant simulation, an in-memory sliding window rate limiter protects all key API routes:
-- **Financial Actions (`/api/transfer`, `/api/payment`, `/api/onramp`, `/api/off-ramp`):** Capped at 15 requests per minute per IP / session.
-- **Merchant Payment Requests (`/api/merchant/transaction`):** Capped at 30 requests per minute.
-- **Authentication & Signup (`/api/signup`, `/api/merchant/signup`):** Capped at 6 requests per minute.
-- **Bank Gateway (`/api/pay`, `/api/payout`):** Capped at 20 requests per minute.
-
-When a client breaches these thresholds, the API returns standard `HTTP 429 Too Many Requests` along with standard RFC compliance headers:
-```http
-HTTP/1.1 429 Too Many Requests
-Retry-After: 42
-X-RateLimit-Limit: 15
-X-RateLimit-Remaining: 0
-X-RateLimit-Reset: 1731837600
-Content-Type: application/json
-
-{
-  "message": "Too many requests. Please slow down and try again.",
-  "error": "Rate limit exceeded",
-  "retryAfter": 42
-}
+# Production entrypoint (expects env vars in environment)
+npm run start --workspace=@repo/workers
 ```
 
-### Zero Secrets Repository Hygiene
-No production credentials, actual API keys, database passwords, or private keys are stored in the repository. All `.env` and `.env.local` files are strictly excluded via root and package-level `.gitignore` configurations. Standardized `.env.example` template files are provided at the root and inside each application workspace (`apps/user-app`, `apps/merchant-app`, `apps/bank-app`, `packages/db`) so that developers can quickly configure local development environments without credential exposure.
+---
 
-### Monorepo Architecture with Turborepo
-Common logic is extracted into shared packages:
-- `@repo/db`: Single source of truth for the database schema, Prisma migrations, and typed client exports.
-- `@repo/store`: Shared Zustand store hooks for state experiments.
-- `@repo/ui`, `@repo/eslint-config`, `@repo/typescript-config`: Shared component interfaces and linting standards.
+## Validation & Engineering Practices
+
+- **Zod Request Validation**: Shared schemas in [apps/user-app/lib/schemas.ts](apps/user-app/lib/schemas.ts) and [apps/merchant-app/lib/schemas.ts](apps/merchant-app/lib/schemas.ts) enforce whole-rupee positive integers (`1` to `1,000,000`) and string length bounds on `/api/transfer`, `/api/onramp`, `/api/off-ramp`, `/api/payment`, `/api/signup` (user and merchant), and `/api/merchant/transaction`, returning HTTP `400` on invalid input.
+- **Role & Session Separation**: User sessions (`USER`) and merchant sessions (`MERCHANT`) use separate cookies (`next-auth.user-session-token` and `next-auth.merchant-session-token`). `/api/merchant/transaction` rejects unauthenticated (`401`) and non-merchant (`403`) requests.
+- **Whole-Rupee Integer Accounting**: All stored balances and transaction amounts are whole-rupee integers (`Int`).
 
 ---
 
-## Current Reliability Limitations & Roadmap
+## Tests & Load Benchmark
 
-A critical part of payments engineering is understanding system boundaries and failure modes. Below is the accurate tracking of current implementation status, known edge cases, and prioritized engineering improvements:
+### Automated Test Suite
 
-### Implemented Functionality
-- [x] Turborepo monorepo setup with shared `@repo/db` client singleton
-- [x] Dual-portal NextAuth authentication (phone + password for users, email + password for merchants)
-- [x] Cookie and session role isolation between user and merchant portals
-- [x] Pre-seeded demo user and merchant accounts with one-click login auto-fill
-- [x] In-memory sliding window rate limiting on financial, authentication, merchant, and bank endpoints
-- [x] P2P wallet transfers with atomic sender decrement and receiver increment
-- [x] Real-time transaction notifications (`TRANSFER_SENT`, `TRANSFER_RECEIVED`)
-- [x] Simulated bank on-ramp with token creation, bank net banking gateway, and webhook listener
-- [x] Simulated bank off-ramp with conditional wallet balance debit and confirmation webhook
-- [x] Merchant dynamic QR payment requests with unique UUID transaction identifiers
-- [x] Dual QR scanner: live camera stream (`html5-qrcode`) and canvas image upload decoding (`jsqr`)
-- [x] Merchant checkout flow with double-charge prevention (`PENDING` state verification)
-- [x] Offset-paginated transaction history and case-insensitive user search
-- [x] User personal spending analytics (monthly spending/income, category breakdown, top peers)
-- [x] Merchant dashboard analytics (7-day revenue velocity chart, success rate, day/month comparisons)
-- [x] Calm dark and light theme system with local storage persistence and zero-FOUC initialization
-- [x] Secret-free repository architecture with dedicated `.env.example` templates
+The test runner ([tests/run-all.ts](tests/run-all.ts)) executes all `*.test.ts` files in `tests/`:
 
-### In Progress
-- [ ] **Shared State Store Adoption (`@repo/store`):** The Zustand store package exists, but UI pages currently manage balance state via server components and route queries.
+1. [tests/concurrency.test.ts](tests/concurrency.test.ts): Tests 10 parallel transfers sharing one `Idempotency-Key` (asserting 1 DB row and 1 debit/credit) and 200 concurrent alternating transfers between 2 wallets (asserting zero balance drift, non-negative balances, and only `"Insufficient balance"` rejections allowed).
+2. [tests/checkout-race.test.ts](tests/checkout-race.test.ts): Fires 10 parallel merchant checkouts against one `PENDING` `MerchantTransaction`, asserting exactly 1 succeeds, user wallet decreases once, merchant balance increases once, and 1 `Transaction` row exists.
+3. [tests/onramp-retry.test.ts](tests/onramp-retry.test.ts): Verifies `Processing -> Failure` + `PAYMENT_FAILED` notification on insufficient bank balance, plus end-to-end `OutBox` -> `outbox-relay` -> BullMQ `webhookQueue` -> `webhook-worker` retry behavior where the webhook endpoint returns HTTP 500 for the first 2 attempts and succeeds on attempt 3, crediting the wallet once.
 
-### Planned Reliability & Security Roadmap
-- [ ] **Pessimistic Row Locking (`SELECT ... FOR UPDATE`):** P2P transfers currently check user balance before entering the transaction block. Under high-frequency concurrent requests, a race condition could permit overdrafts before the balance decrements.
-- [ ] **Transfer Idempotency Keys:** Introduce client-provided idempotency keys on `/api/transfer` and `/api/payment` to guard against duplicate submissions from network retries.
-- [ ] **Webhook Idempotency & Settled State Tracking:** Currently, `/api/webhook` verifies `status === "Success"` but does not mark an explicit `settledAt` flag on `OnRampTransaction`. Re-delivered webhook payloads could increment user balances multiple times.
-- [ ] **Cryptographic Webhook Signatures (HMAC-SHA256):** Replace token-based webhook payloads with cryptographically signed payloads and replay-resistant timestamps.
-- [ ] **Automated Test Suite:** Add unit tests for monetary calculations, concurrency integration tests, and Playwright E2E flows for the QR checkout lifecycle.
-- [ ] **Redis Rate Limiting Backend:** Optional distributed Redis/Upstash token-bucket adapter for multi-instance deployments.
-- [ ] **Docker Orchestration & CI Pipeline:** Containerize applications with `docker-compose` and set up GitHub Actions for automated type-checking, linting, and migration tests.
+> [!CAUTION]
+> **Remote Database Guard**: [tests/test-db-guard.ts](tests/test-db-guard.ts) refuses to run tests or load scripts against remote databases (such as Neon). Set `TEST_DATABASE_URL` (or `DATABASE_URL`) to a `localhost`, `127.0.0.1`, or CI service container Postgres instance before running tests.
 
----
+```bash
+# Example using local Postgres (with explicit pool settings for concurrency tests)
+TEST_DATABASE_URL="postgresql://postgres:postgres@localhost:5432/paypulse?sslmode=disable&connection_limit=50&pool_timeout=30" npm test
 
-## Tech Stack
-
-| Category | Technologies |
-| :--- | :--- |
-| **Framework & Core** | Next.js 16 (App Router), React 19, TypeScript 5 |
-| **Styling & Icons** | Tailwind CSS 4, Lucide React |
-| **Database & ORM** | PostgreSQL (Neon Serverless), Prisma ORM 6 |
-| **Authentication** | NextAuth.js v4 (JWT strategy), bcrypt (salted hashing) |
-| **QR Code Engine** | `qrcode.react` (SVG generator), `html5-qrcode` (camera stream), `jsqr` (image decoder) |
-| **Monorepo & Tooling**| Turborepo 2, npm workspaces, ESLint 9 |
-
----
-
-## Repository Structure
-
-```text
-paytm-advanced-app/
-├── apps/
-│   ├── user-app/            # Port 3000: Consumer wallet, P2P transfer, QR scan & pay, analytics
-│   ├── bank-app/            # Port 3001: Simulated HDFC NetBanking gateway & webhook dispatcher
-│   ├── merchant-app/        # Port 3002: Merchant portal, payment requests, dynamic QR, revenue charts
-│   └── docs/                # Port 3003: Monorepo documentation viewer
-├── packages/
-│   ├── db/                  # Centralized Prisma schema, migrations, and client singleton
-│   ├── store/               # Shared client state management (Zustand hooks)
-│   ├── ui/                  # Shared React UI components
-│   ├── eslint-config/       # Workspace ESLint presets
-│   └── typescript-config/   # Shared TypeScript configurations
-├── package.json             # Root workspace scripts and dependencies
-└── turbo.json               # Turborepo task pipeline definition
+# Run an individual test file
+npx tsx tests/checkout-race.test.ts
+npx tsx tests/onramp-retry.test.ts
 ```
+
+### Observed Transfer Load & Concurrency Numbers
+
+Measured with [scripts/load-transfers.ts](scripts/load-transfers.ts) and [tests/concurrency.test.ts](tests/concurrency.test.ts) using `packages/db/src/transfer.ts` (`maxWait: 10000`, `timeout: 15000`).
+
+#### 1. Local Windows PostgreSQL 18.3 (`127.0.0.1:5433`, `connection_limit=50&pool_timeout=30`)
+
+| Workload | Succeeded | Failed | Latency (p50 / p95 / p99) | Wall Time | Wallet Drift |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `load-transfers.ts` — 200 concurrent, 2 wallets | `165 / 200` | `35 / 200` (`[P1001] Can't reach database server`) | `349.5 / 5048.6 / 5049.6 ms` | `5052.5 ms` | `₹0` |
+| `load-transfers.ts` — 200 concurrent, 20 wallets | `165 / 200` | `35 / 200` (`[P1001] Can't reach database server`) | `212.0 / 5067.7 / 5069.1 ms` | `5071.6 ms` | `₹0` |
+| `concurrency.test.ts` — 200 concurrent, 2 wallets | `174 / 200` | `26 / 200` (`[P1001] Can't reach database server`) | — | — | `₹0` (test fails per strict assertion) |
+
+*Note on local `P1001`*: `p95` and `p99` cluster right above Prisma's default 5-second connect timeout (`~5049–5069 ms`). When `PrismaClient` starts cold with `connection_limit=50` and receives 200 simultaneous calls on Windows PostgreSQL 18, cold TCP/process-spawn handshakes for the initial connection burst exceed 5s for ~13–18% of requests.
+
+#### 2. Remote Neon Free-Tier WAN (`ap-southeast-1`, `connection_limit=20&pool_timeout=180`)
+
+| Workload | Succeeded | Failed | Latency (p50 / p95 / p99) | Wall Time | Wallet Drift |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `load-transfers.ts` — 200 concurrent, 2 wallets | `27 / 200` | `173 / 200` (`166x P2028` unable to start tx within 10s, `7x P2028` tx closed > 15s) | `10233.1 / 15933.7 / 16992.1 ms` | `16994.9 ms` | `₹0` |
+| `load-transfers.ts` — 200 concurrent, 20 wallets | `73 / 200` | `127 / 200` (`127x P2028` unable to start tx within 10s) | `10381.3 / 11073.7 / 12966.0 ms` | `13668.8 ms` | `₹0` |
+
+*Explanation of Neon `P2028`*: Each interactive `$transaction` performs multiple sequential query round-trips over WAN latency to `ap-southeast-1` while `.env` caps `connection_limit=20`. Under 200 simultaneous requests, queued callers hit `maxWait: 10000` (`Unable to start a transaction in the given time`), and in the 2-wallet scenario, row-lock serialization on the same 2 wallet rows pushes some in-flight transactions past `timeout: 15000`.
+
+---
+
+## Implementation Status & Roadmap
+
+### Implemented
+- [x] Turborepo monorepo (`user-app`, `bank-app`, `merchant-app`, `workers`, `docs`, `@repo/db`, `@repo/queue`, `@repo/ui`)
+- [x] Dual-portal NextAuth JWT auth with separate user/merchant cookies and role guards
+- [x] P2P transfers with ascending user-ID row-lock ordering (`sId < rId`), conditional debit, `Idempotency-Key` + `P2002` handling, and transactional `OutBox`
+- [x] Bank on-ramp settlement via `OutBox` (`ONRAMP_SETTLED`), BullMQ `webhooks` worker with exponential backoff, and idempotent `/api/webhook` (`Notification(eventId, userId)` unique constraint)
+- [x] Bank on-ramp `Processing -> Failure` state transition and `PAYMENT_FAILED` notification on insufficient bank balance
+- [x] Merchant checkout claim-first concurrency protection (`PENDING -> SUCCESS` before moving funds)
+- [x] Zod validation on mutation routes and strict `MERCHANT` session checks on `/api/merchant/transaction`
+- [x] Automated tests (`concurrency.test.ts`, `checkout-race.test.ts`, `onramp-retry.test.ts`) + `load-transfers.ts` benchmark script
+- [x] GitHub Actions CI workflow (`.github/workflows/ci.yml`) and Docker Compose / multi-stage Dockerfiles
+
+### Not Yet Implemented (Roadmap)
+- [ ] **HMAC-SHA256 Webhook Signatures**: Replace shared-secret header with signed payloads and replay-window timestamp validation
+- [ ] **Redis-Backed Distributed Rate Limiting**: Share rate-limit counters across instances instead of process-local memory
+- [ ] **Dead-Letter Queue (DLQ)**: Route exhausted BullMQ jobs to a dedicated DLQ/alerting pipeline (currently retained in BullMQ's failed set via `removeOnFail: false`)
+- [ ] **Shared Zustand Store Adoption (`@repo/store`)**: Package exists but UI pages currently fetch directly via route handlers and server components
+- [ ] **Deployed Live Demo**: Hosting and production environment provisioning
+
+---
+
+## Known Limitations
+
+- **In-memory rate limiter**: `lib/rate-limit.ts` in each app tracks sliding windows in a process-local `Map`, so limits are per-instance and reset on server restart.
+- **Shared-secret webhooks (not HMAC)**: Webhook authentication uses a static `x-webhook-secret` header compared with `timingSafeEqual` rather than per-request HMAC-SHA256 signatures and timestamps.
+- **Single outbox relay poller**: `apps/workers/src/outbox-relay.ts` polls `outbox_events` every 2s without distributed locking (`FOR UPDATE SKIP LOCKED`), so only one relay instance should run at a time.
+- **No dead-letter queue**: BullMQ retains failed jobs (`removeOnFail: false`) after 5 attempts; there is no automated DLQ consumer or replay UI.
+- **High-burst cold-connection behavior**: Under 200 simultaneous cold requests, Prisma's default 5s connect timeout can trigger `P1001` on Windows PostgreSQL 18, and WAN latency + `connection_limit=20` triggers `P2028` timeouts on Neon free tier.
 
 ---
 
@@ -311,96 +275,51 @@ paytm-advanced-app/
 
 ### Prerequisites
 
-- **Node.js:** `>= 18.0.0`
-- **npm:** `>= 10.0.0`
-- **PostgreSQL Database:** A running PostgreSQL instance or cloud database (e.g., [Neon](https://neon.tech/))
+- Node.js `>= 20` (CI uses Node 20)
+- npm `10.9.2`
+- PostgreSQL 16 and Redis 7 (local or via Docker)
 
-### 1. Clone & Install Dependencies
+### Local Setup (Without Docker)
 
 ```bash
-git clone https://github.com/Darshit9696/PaytmAdvanced.git
-cd PaytmAdvanced
 npm install
-```
+cp .env.example .env
+# Edit .env with your DATABASE_URL, DIRECT_URL, TEST_DATABASE_URL, REDIS_URL, and secrets
 
-### 2. Configure Environment Variables
-
-Create `.env` files in the respective package and application directories:
-
-#### Database (`packages/db/.env`)
-```env
-DATABASE_URL="postgresql://<username>:<password>@<host>/<database>?sslmode=require"
-```
-
-#### User Application (`apps/user-app/.env.local`)
-```env
-NEXTAUTH_URL="http://localhost:3000"
-NEXTAUTH_SECRET="your-development-user-nextauth-secret"
-USER_APP_WEBHOOK_URL="http://localhost:3000/api/webhook"
-USER_APP_OFFRAMP_WEBHOOK_URL="http://localhost:3000/api/offramp-webhook"
-```
-
-#### Bank Application (`apps/bank-app/.env.local`)
-```env
-USER_APP_WEBHOOK_URL="http://localhost:3000/api/webhook"
-USER_APP_OFFRAMP_WEBHOOK_URL="http://localhost:3000/api/offramp-webhook"
-```
-
-#### Merchant Application (`apps/merchant-app/.env.local`)
-```env
-NEXTAUTH_URL="http://localhost:3002"
-NEXTAUTH_SECRET="your-development-merchant-nextauth-secret"
-```
-
-### 3. Generate Prisma Client, Apply Migrations & Seed Demo Accounts
-
-From the repository root:
-
-```bash
-# Generate the Prisma client
-npm run --workspace=@repo/db db:generate
-
-# Apply database migrations
-npm run --workspace=@repo/db db:migrate
-
-# Seed demo user and merchant accounts (Aryan, Neha, Apex Electronics, etc.)
+npx prisma generate --schema=packages/db/prisma/schema.prisma
+npx prisma migrate deploy --schema=packages/db/prisma/schema.prisma
 npm run db:seed
-```
 
-### 4. Run Development Servers
-
-Start all applications concurrently via Turborepo:
-
-```bash
+# Start Next.js apps (ports 3000, 3001, 3002, 3003)
 npm run dev
+
+# In a separate terminal, start the BullMQ workers & outbox relay
+npm run dev --workspace=@repo/workers
 ```
 
-| Application | Local URL | Description |
-| :--- | :--- | :--- |
-| **User App** | `http://localhost:3000` | Personal wallet, P2P transfers, scan & pay, analytics |
-| **Bank Gateway** | `http://localhost:3001` | Simulated HDFC NetBanking on-ramp and off-ramp portal |
-| **Merchant App** | `http://localhost:3002` | Merchant business portal, QR generator, velocity metrics |
-| **Docs App** | `http://localhost:3003` | Monorepo architecture and internal documentation |
-
-To run a specific application individually:
+### Docker Compose Setup
 
 ```bash
-npm run dev --workspace=user-app
-npm run dev --workspace=bank-app
-npm run dev --workspace=merchant-app
+cp .env.example .env
+docker compose up --build -d
+# Apply migrations to the containerized Postgres instance:
+npx prisma migrate deploy --schema=packages/db/prisma/schema.prisma
 ```
 
+| Service | Port | Description |
+| :--- | :--- | :--- |
+| `user-app` | `3000` | Consumer wallet, P2P transfers, QR scan & pay, analytics |
+| `bank-app` | `3001` | Simulated HDFC NetBanking gateway |
+| `merchant-app` | `3002` | Merchant dashboard, QR checkout creation, revenue metrics |
+| `workers` | — | Outbox relay, notification worker, and webhook worker |
+| `postgres` | `5432` | PostgreSQL 16 database |
+| `redis` | `6379` | Redis 7 backing BullMQ queues |
+
 ---
 
-## Screenshots / Demo
+## Deployment
 
-> Visual walkthroughs, UI preview recordings, and architecture workflow diagrams can be linked here.
-
----
-
-## Project Status
-
-PayPulse is under active development. Core transaction flows, authentication, merchant QR integration, and simulated banking webhooks are fully implemented. Next development iterations focus on distributed systems reliability: conditional row-locking, webhook replay prevention, cryptographic HMAC verification, and integration test coverage.
+> *Deployment placeholder:* Production deployment URLs and cloud provider configs are not yet provisioned. When deploying, run `user-app`, `bank-app`, `merchant-app`, and `@repo/workers` against managed PostgreSQL (`DATABASE_URL` + `DIRECT_URL`) and TCP Redis (`REDIS_URL`), with matching `NEXTAUTH_SECRET`, `BANK_WEBHOOK_SECRET`, and internal/public service URLs.
 
 ---
 

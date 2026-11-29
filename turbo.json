@@ -4,7 +4,18 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "env": ["DATABASE_URL", "DIRECT_URL", "NEXTAUTH_URL", "BANK_APP_URL"],
+      "env": [
+        "DATABASE_URL",
+        "DIRECT_URL",
+        "NEXTAUTH_URL",
+        "NEXTAUTH_SECRET",
+        "BANK_APP_URL",
+        "BANK_WEBHOOK_SECRET",
+        "USER_APP_WEBHOOK_URL",
+        "USER_APP_OFFRAMP_WEBHOOK_URL",
+        "NEXT_PUBLIC_USER_APP_URL",
+        "NEXT_PUBLIC_MERCHANT_APP_URL"
+      ],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]
     },

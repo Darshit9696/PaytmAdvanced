@@ -8,7 +8,8 @@
   "scripts": {
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
-    "db:seed": "node seed.js"
+    "db:seed": "node seed.js",
+    "check-types": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",

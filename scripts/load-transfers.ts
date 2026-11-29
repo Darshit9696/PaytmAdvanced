@@ -1,3 +1,4 @@
+import "../tests/test-db-guard";
 import crypto from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { prisma, performTransfer } from "../packages/db/src/index";

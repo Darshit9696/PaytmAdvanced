@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: paypulse
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      CI: "true"
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/paypulse?sslmode=disable&connection_limit=50&pool_timeout=30
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/paypulse?sslmode=disable
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/paypulse?sslmode=disable&connection_limit=50&pool_timeout=30
+      REDIS_URL: redis://localhost:6379
+      NEXTAUTH_SECRET: ci-nextauth-secret
+      BANK_WEBHOOK_SECRET: ci-webhook-secret
+      USER_APP_WEBHOOK_URL: http://localhost:3000/api/webhook
+      USER_APP_OFFRAMP_WEBHOOK_URL: http://localhost:3000/api/offramp-webhook
+      BANK_APP_URL: http://localhost:3001
+      NEXT_PUBLIC_USER_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_MERCHANT_APP_URL: http://localhost:3002
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate --schema=packages/db/prisma/schema.prisma
+
+      - name: Deploy Prisma migrations
+        run: npx prisma migrate deploy --schema=packages/db/prisma/schema.prisma
+
+      - name: Type-check all packages and apps
+        run: npm run check-types
+
+      - name: Lint all packages and apps
+        run: npm run lint
+
+      - name: Build all apps
+        run: npm run build
+
+      - name: Run all tests
+        run: npm test
