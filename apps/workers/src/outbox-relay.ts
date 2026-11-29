@@ -24,13 +24,15 @@ async function publishEvents() {
         for (const event of events) {
             try {
                 const payload = JSON.parse(event.payLoad);
-
+                
+                // Add the event to the notification queue for processing 
                 await notificationQueue.add(
                     "transfer-notification",
                     { eventId: event.id, ...payload },
                     { jobId: event.id }
                 );
 
+                // Mark the event as published in the database
                 await prisma.outBox.update({
                     where: { id: event.id },
                     data: { publishedAt: new Date() },

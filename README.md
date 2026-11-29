@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > ### ⚠️ SIMULATOR ENVIRONMENT — NO REAL MONEY INVOLVED
 > **PayPulse is a full-stack payments systems simulator and educational fintech prototype.**
-> All digital wallets, rupee balances (`₹`), transaction ledgers, bank accounts, and merchant settlements are **purely virtual mock representations** designed for architecture exploration and testing.
+> All digital wallets, rupee balances (`₹`), transaction records, bank accounts, and merchant settlements are **purely virtual mock representations** designed for architecture exploration and testing.
 > - **Zero real financial institutions** or actual payment gateways are connected.
 > - **Zero real money** is debited, transferred, or credited.
 > - **No real credit/debit cards or sensitive banking secrets** should ever be entered into the system.
@@ -49,7 +49,7 @@ Pre-seeded accounts are provided for instant testing of all consumer wallet, pee
 - **Merchant QR Payments** — Generates transaction-specific SVG QR codes with customer checkout powered by in-browser camera scanning (`html5-qrcode`) and multi-pass image upload decoding (`jsqr`).
 - **Financial & Merchant Analytics** — Aggregates monthly spend/income, category breakdowns, and top recipients for consumers, alongside 7-day revenue velocity and payment success metrics for merchants.
 - **Session & Identity Isolation** — Separates personal user and business merchant accounts using role-specific NextAuth JWT sessions and isolated session cookies to avoid collision during local development.
-- **Calm Ledger Dark & Light Theme** — Full-fidelity theme system with warm stone light mode and carbon dark mode, persistent across tabs, with zero flash of unstyled theme (FOUC) and dedicated toggle controls.
+- **Calm Dark & Light Theme** — Full-fidelity theme system with warm stone light mode and carbon dark mode, persistent across tabs, with zero flash of unstyled theme (FOUC) and dedicated toggle controls.
 - **Shared Database Client Package** — Centralizes Prisma schema migrations and client instantiation in a shared package with global connection pooling to prevent exhaustion across Next.js Fast Refresh cycles.
 
 ---
@@ -121,7 +121,7 @@ User
   → Return transfer confirmation
 ```
 
-Inside [`apps/user-app/app/api/transfer/route.ts`](file:///d:/paytm-advanced-app/apps/user-app/app/api/transfer/route.ts), balance updates and ledger creation execute inside an interactive `prisma.$transaction`. *Note: The preliminary balance check currently occurs before entering the transaction block; see [Current Reliability Limitations](#current-reliability-limitations--roadmap) for the planned row-locking improvements.*
+Inside [`apps/user-app/app/api/transfer/route.ts`](file:///d:/paytm-advanced-app/apps/user-app/app/api/transfer/route.ts), balance updates execute inside an interactive `prisma.$transaction`. *Note: The preliminary balance check currently occurs before entering the transaction block; see [Current Reliability Limitations](#current-reliability-limitations--roadmap) for the planned row-locking improvements.*
 
 ### 2. Bank On-Ramp (Deposit)
 
@@ -197,7 +197,7 @@ Running both user and merchant applications on `localhost` during development in
 API endpoints in each app enforce role validation (`session.user.role`), preventing merchant credentials from executing consumer transfers or accessing private user analytics.
 
 ### Webhook-Driven Settlement Architecture
-Rather than mutating wallet balances directly from the client after a bank page redirect, the application models asynchronous bank webhooks. The simulated bank gateway processes the withdrawal from the mock bank ledger, marks the transaction record, and delivers a server-to-server HTTP POST payload to `user-app/api/webhook`. This decouples client redirection from monetary settlement.
+Rather than mutating wallet balances directly from the client after a bank page redirect, the application models asynchronous bank webhooks. The simulated bank gateway processes the withdrawal from the mock bank account, marks the transaction record, and delivers a server-to-server HTTP POST payload to `user-app/api/webhook`. This decouples client redirection from monetary settlement.
 
 ### Prisma Connection Pooling via Singleton Pattern
 Next.js development mode uses Fast Refresh, re-evaluating modules on hot reload. Uncontrolled instantiation (`new PrismaClient()`) would spawn new database connection pools on each reload, exhausting PostgreSQL connection limits. [`packages/db/src/index.ts`](file:///d:/paytm-advanced-app/packages/db/src/index.ts) caches the Prisma client on `globalThis`, pinning the pool to a single persistent instance in development.
@@ -256,7 +256,7 @@ A critical part of payments engineering is understanding system boundaries and f
 - [x] Offset-paginated transaction history and case-insensitive user search
 - [x] User personal spending analytics (monthly spending/income, category breakdown, top peers)
 - [x] Merchant dashboard analytics (7-day revenue velocity chart, success rate, day/month comparisons)
-- [x] Calm Ledger dark and light theme system with local storage persistence and zero-FOUC initialization
+- [x] Calm dark and light theme system with local storage persistence and zero-FOUC initialization
 - [x] Secret-free repository architecture with dedicated `.env.example` templates
 
 ### In Progress
@@ -267,7 +267,6 @@ A critical part of payments engineering is understanding system boundaries and f
 - [ ] **Transfer Idempotency Keys:** Introduce client-provided idempotency keys on `/api/transfer` and `/api/payment` to guard against duplicate submissions from network retries.
 - [ ] **Webhook Idempotency & Settled State Tracking:** Currently, `/api/webhook` verifies `status === "Success"` but does not mark an explicit `settledAt` flag on `OnRampTransaction`. Re-delivered webhook payloads could increment user balances multiple times.
 - [ ] **Cryptographic Webhook Signatures (HMAC-SHA256):** Replace token-based webhook payloads with cryptographically signed payloads and replay-resistant timestamps.
-- [ ] **Append-Only Double-Entry Ledger:** Transition from mutable balance columns to an immutable ledger where balances are computed from credits and debits.
 - [ ] **Automated Test Suite:** Add unit tests for monetary calculations, concurrency integration tests, and Playwright E2E flows for the QR checkout lifecycle.
 - [ ] **Redis Rate Limiting Backend:** Optional distributed Redis/Upstash token-bucket adapter for multi-instance deployments.
 - [ ] **Docker Orchestration & CI Pipeline:** Containerize applications with `docker-compose` and set up GitHub Actions for automated type-checking, linting, and migration tests.

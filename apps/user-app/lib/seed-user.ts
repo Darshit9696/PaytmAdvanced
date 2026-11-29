@@ -219,40 +219,9 @@ export async function seedUserData(userId: number) {
     },
   ];
 
-  // 4. Insert transactions and paired double-entry ledger records
-  const involvedUserIds = Array.from(new Set([userId, ...partners.map((p) => p.id)]));
-  const userWallets = await prisma.wallet.findMany({
-    where: {
-      userId: { in: involvedUserIds },
-    },
-    select: { id: true, userId: true },
-  });
-  const walletMap = new Map(userWallets.map((w) => [w.userId, w.id]));
-
+  // 4. Insert transactions
   for (const t of transactionsToInsert) {
-    const txn = await prisma.transaction.create({ data: t });
-    const senderW = walletMap.get(t.senderId);
-    const receiverW = walletMap.get(t.receiverId);
-    if (senderW && receiverW) {
-      await prisma.ledgerEntry.createMany({
-        data: [
-          {
-            transactionId: txn.id,
-            walletId: senderW,
-            direction: "DEBIT",
-            amount: t.amount,
-            createdAt: t.createdAt,
-          },
-          {
-            transactionId: txn.id,
-            walletId: receiverW,
-            direction: "CREDIT",
-            amount: t.amount,
-            createdAt: t.createdAt,
-          },
-        ],
-      });
-    }
+    await prisma.transaction.create({ data: t });
   }
 
   // 5. Insert starter On-Ramp transaction (Bank deposit)

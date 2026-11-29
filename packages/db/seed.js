@@ -297,7 +297,7 @@ async function runSeed() {
   });
 
   if (primaryTxnCount < 5) {
-    console.log(`\n💳 Injecting transaction history and ledger records for ${primaryUser.name}...`);
+    console.log(`\n💳 Injecting transaction history for ${primaryUser.name}...`);
 
     const txns = [
       {
@@ -398,33 +398,8 @@ async function runSeed() {
       },
     ];
 
-    const allWallets = await prisma.wallet.findMany({ select: { id: true, userId: true } });
-    const walletMap = new Map(allWallets.map((w) => [w.userId, w.id]));
-
     for (const t of txns) {
-      const txn = await prisma.transaction.create({ data: t });
-      const senderW = walletMap.get(t.senderId);
-      const receiverW = walletMap.get(t.receiverId);
-      if (senderW && receiverW) {
-        await prisma.ledgerEntry.createMany({
-          data: [
-            {
-              transactionId: txn.id,
-              walletId: senderW,
-              direction: "DEBIT",
-              amount: t.amount,
-              createdAt: t.createdAt,
-            },
-            {
-              transactionId: txn.id,
-              walletId: receiverW,
-              direction: "CREDIT",
-              amount: t.amount,
-              createdAt: t.createdAt,
-            },
-          ],
-        });
-      }
+      await prisma.transaction.create({ data: t });
     }
 
     // On-ramp deposit for primary user
@@ -477,7 +452,7 @@ async function runSeed() {
       });
     }
 
-    console.log(`  ✅ Transactions, double-entry ledger, and notifications seeded for ${primaryUser.name}.`);
+    console.log(`  ✅ Transactions and notifications seeded for ${primaryUser.name}.`);
   }
 
   // 4. Ensure demo merchants have sample checkout transactions

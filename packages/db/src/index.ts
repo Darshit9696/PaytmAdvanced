@@ -33,5 +33,5 @@ export const prisma = globalForPrisma.prisma || new PrismaClient();
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 
 export { PrismaClient, Prisma } from "@prisma/client";
-export * from "./reconciliation";
+export * from "./transfer";
     

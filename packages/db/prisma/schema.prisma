@@ -72,8 +72,6 @@ model Wallet {
   
   balance  Int @default(10000)
 
-  ledgerEntries LedgerEntry[]
-
   user User @relation(fields: [userId], references: [id])
   userId Int @unique
 }
@@ -84,8 +82,6 @@ model Transaction {
   amount     Int
   note       String?
   category   String?
-
-  ledgerEntries LedgerEntry[]
 
   senderId   Int
   receiverId Int
@@ -114,24 +110,6 @@ model Merchant {
 
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
-}
-
-model LedgerEntry {
-  id             String   @id @default(cuid())
-  
-  transactionId  Int?
-  walletId       Int
-
-  direction      Direction // DEBIT or CREDIT
-  amount         Int       // store paise/cents, not floats
-  createdAt      DateTime @default(now())
-
-  transaction Transaction? @relation(fields: [transactionId], references: [id])
-
-  wallet Wallet @relation(fields: [walletId], references: [id])
-
-  @@unique([transactionId, walletId])
-  @@map("ledger_entries")
 }
 
 model OutBox {
@@ -209,11 +187,6 @@ enum TransactionStatus {
   PENDING
   SUCCESS
   FAILED
-}
-
-enum Direction {
-  DEBIT
-  CREDIT
 }
 
 enum NotificationType {

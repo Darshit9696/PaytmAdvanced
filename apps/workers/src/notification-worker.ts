@@ -2,6 +2,8 @@ import { Worker } from "bullmq";
 import { connection } from "@repo/queue";
 import { prisma } from "@repo/db/client";
 
+// pulls jobs from the "notifications" queue stored in Redis
+// 
 const worker = new Worker("notifications", async (job) => {
     const { eventId, senderId, receiverId, amount } = job.data;
     // create sender + receiver notifications

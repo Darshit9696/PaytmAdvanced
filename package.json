@@ -7,12 +7,12 @@
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types",
+    "test": "npx tsx tests/concurrency.test.ts",
     "db:seed": "node packages/db/seed.js",
-    "db:reconcile": "node packages/db/reconcile.js",
-    "reconcile": "node packages/db/reconcile.js",
     "postinstall": "npm run db:generate --workspace=@repo/db"
   },
   "devDependencies": {
+    "@types/node": "^22.15.3",
     "autoprefixer": "^10.5.2",
     "postcss": "^8.5.17",
     "prettier": "^3.7.4",

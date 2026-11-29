@@ -150,16 +150,6 @@ export const POST = async (request: Request) => {
             select: { id: true },
           });
 
-          // 2. Credit the 10,000 to the ledger linked to this transaction
-          await tx.ledgerEntry.create({
-            data: {
-              walletId: wallet.id,
-              amount: 10_000,
-              direction: "CREDIT",
-            },  
-          });
-
-
           return createdUser;
     });
 
