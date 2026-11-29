@@ -87,39 +87,39 @@ export default async function DashboardPage() {
       {/* 1. Page Header */}
       <PageHeader
         title="Dashboard"
-        subtitle={`Welcome back, ${user.name}. Overview of personal ledger activity.`}
+        subtitle={`Welcome back, ${user.name}. Overview of personal wallet activity.`}
         borderBottom={false}
       />
 
-      {/* 2. Calm Ledger Balance Hero Card */}
-      <div className="bg-surface border border-border rounded-[10px] p-5 sm:px-6 sm:py-5">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-          <div className="space-y-1.5">
+      {/* 2. Balance Hero Card */}
+      <div className="bg-surface border border-border rounded-[10px] p-4 sm:px-6 sm:py-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-6">
+          <div className="space-y-1.5 min-w-0">
             <span className="text-xs font-medium text-text-muted block">
               Available balance
             </span>
-            <div>
+            <div className="overflow-x-auto">
               <Amount value={walletBalance} size="display" weight="medium" />
             </div>
           </div>
 
           {/* Action Row - Only "Send money" (primary, filled) and "Add money" (secondary, outline) */}
-          <div className="flex items-center gap-2.5">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 w-full sm:w-auto">
             {/* Send Money - Primary filled button (no shadow, 1px border) */}
             <Link
               href="/dashboard/transfer"
-              className="h-10 bg-primary hover:bg-primary-hover text-primary-fg px-4 rounded-[8px] text-xs font-medium transition-colors flex items-center justify-center gap-2 border border-primary cursor-pointer"
+              className="min-h-[44px] sm:min-h-0 sm:h-10 bg-primary hover:bg-primary-hover text-primary-fg px-4 rounded-[8px] text-xs font-medium transition-colors flex items-center justify-center gap-2 border border-primary cursor-pointer"
             >
-              <Send className="w-4 h-4" />
+              <Send className="w-4 h-4 shrink-0" />
               <span>Send money</span>
             </Link>
 
             {/* Add Money - Outline button (no shadow, 1px border) */}
             <Link
               href="/dashboard/on-ramp"
-              className="h-10 bg-surface hover:bg-surface-subtle text-text border border-border hover:border-border-strong px-4 rounded-[8px] text-xs font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="min-h-[44px] sm:min-h-0 sm:h-10 bg-surface hover:bg-surface-subtle text-text border border-border hover:border-border-strong px-4 rounded-[8px] text-xs font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
-              <Plus className="w-4 h-4 text-text-muted" />
+              <Plus className="w-4 h-4 text-text-muted shrink-0" />
               <span>Add money</span>
             </Link>
           </div>
@@ -133,17 +133,17 @@ export default async function DashboardPage() {
       <DashboardAnalytics />
 
       {/* 5. Bottom Section: Recent Activity & Quick Transfers */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
         {/* Recent Transactions Card */}
-        <div className="bg-surface border border-border rounded-[10px] p-6 space-y-4">
-          <div className="flex justify-between items-center pb-3 border-b border-border">
+        <div className="bg-surface border border-border rounded-[10px] p-4 sm:p-6 space-y-4 min-w-0">
+          <div className="flex justify-between items-center pb-3 border-b border-border gap-2">
             <h3 className="font-medium text-xs text-text-muted flex items-center gap-2">
-              <History className="w-3.5 h-3.5 text-primary" />
+              <History className="w-3.5 h-3.5 text-primary shrink-0" />
               <span>Recent activity</span>
             </h3>
             <Link
               href="/dashboard/transactions"
-              className="text-xs text-primary font-medium hover:underline"
+              className="text-xs text-primary font-medium hover:underline shrink-0 py-1"
             >
               View statement →
             </Link>
@@ -178,7 +178,7 @@ export default async function DashboardPage() {
         </div>
 
         {/* Quick Send Favorites Card */}
-        <div className="bg-surface border border-border rounded-[10px] p-6 space-y-4">
+        <div className="bg-surface border border-border rounded-[10px] p-4 sm:p-6 space-y-4 min-w-0">
           <div className="flex justify-between items-center pb-3 border-b border-border">
             <h3 className="font-medium text-xs text-text-muted">
               Quick transfers
@@ -220,10 +220,10 @@ function TransactionItem({
   date: string;
 }) {
   return (
-    <div className="flex justify-between items-center py-3 first:pt-0 last:pb-0">
-      <div className="flex items-center gap-3">
+    <div className="flex justify-between items-center gap-3 py-3 first:pt-0 last:pb-0">
+      <div className="flex items-center gap-3 min-w-0 flex-1">
         <div
-          className={`w-8 h-8 rounded-full flex items-center justify-center border text-xs ${
+          className={`w-8 h-8 rounded-full flex items-center justify-center border text-xs shrink-0 ${
             isSent
               ? "bg-danger-subtle/40 border-danger/20 text-danger"
               : "bg-success-subtle/40 border-success/20 text-success"
@@ -231,18 +231,20 @@ function TransactionItem({
         >
           {isSent ? <ArrowUpRight className="w-3.5 h-3.5" /> : <ArrowDownLeft className="w-3.5 h-3.5" />}
         </div>
-        <div>
-          <p className="text-sm font-medium text-text">{name}</p>
-          <p className="text-[11px] text-text-muted font-mono">{date}</p>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium text-text truncate">{name}</p>
+          <p className="text-[11px] text-text-muted font-mono truncate">{date}</p>
         </div>
       </div>
-      <Amount
-        value={amount}
-        sign={isSent ? "negative" : "positive"}
-        variant={isSent ? "danger" : "success"}
-        size="sm"
-        weight="semibold"
-      />
+      <div className="shrink-0">
+        <Amount
+          value={amount}
+          sign={isSent ? "negative" : "positive"}
+          variant={isSent ? "danger" : "success"}
+          size="sm"
+          weight="semibold"
+        />
+      </div>
     </div>
   );
 }

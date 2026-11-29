@@ -142,14 +142,14 @@ function TransactionContent() {
   // SUCCESS SCREEN
   if (status === "success") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-bg p-4 font-sans">
-        <div className="w-full max-w-md bg-surface rounded-[10px] p-6 sm:p-8 text-center shadow-xs border border-border flex flex-col items-center space-y-5">
+      <div className="flex min-h-dvh items-center justify-center bg-bg p-4 font-sans">
+        <div className="w-full max-w-md bg-surface rounded-[10px] p-5 sm:p-8 text-center shadow-xs border border-border flex flex-col items-center space-y-5">
           <div className="w-12 h-12 rounded-full bg-success-subtle/50 flex items-center justify-center text-success border border-success/30">
             <CheckCircle2 className="w-6 h-6" />
           </div>
           <div className="space-y-1">
             <h2 className="text-lg font-semibold text-text">Transfer confirmed</h2>
-            <p className="text-xs text-text-muted">Recorded securely in the double-entry ledger</p>
+            <p className="text-xs text-text-muted">Recorded securely with atomic transfer protection</p>
           </div>
 
           <div className="w-full divide-y divide-border border-t border-b border-border py-2 font-mono text-left space-y-2 text-xs">
@@ -166,9 +166,9 @@ function TransactionContent() {
               <Amount value={parseFloat(amount)} size="lg" weight="semibold" />
             </div>
             <div className="pt-2 flex items-center justify-between text-[11px] font-sans">
-              <span className="text-text-muted">Ledger verification:</span>
+              <span className="text-text-muted">Transfer verification:</span>
               <span className="bg-success-subtle/50 text-success px-2 py-0.5 rounded-[4px] border border-success/30 font-medium">
-                1 Debit & 1 Credit Committed
+                Atomic Settlement Committed
               </span>
             </div>
           </div>
@@ -188,13 +188,15 @@ function TransactionContent() {
 
   // MAIN FORM INTERFACE
   return (
-    <div className="flex min-h-screen items-center justify-center bg-bg px-4 py-8 font-sans">
+    <div className="flex min-h-dvh items-center justify-center bg-bg px-4 py-6 sm:py-8 font-sans">
       <div className="w-full max-w-md overflow-hidden rounded-[10px] bg-surface shadow-xs border border-border">
         {/* Header Ribbon */}
-        <div className="bg-surface-subtle border-b border-border px-5 py-3.5 flex items-center justify-between">
+        <div className="bg-surface-subtle border-b border-border px-4 sm:px-5 py-3 flex items-center justify-between">
           <button
+            type="button"
             onClick={() => router.back()}
-            className="p-1.5 hover:bg-surface text-text-muted hover:text-text rounded-[6px] transition-colors cursor-pointer border border-border shadow-xs"
+            className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 hover:bg-surface text-text-muted hover:text-text rounded-[6px] transition-colors cursor-pointer border border-border shadow-xs"
+            aria-label="Go back"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
@@ -203,13 +205,13 @@ function TransactionContent() {
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handlePayment} className="p-6 space-y-5">
+        <form onSubmit={handlePayment} className="p-4 sm:p-6 space-y-5">
           {/* Recipient Profile Summary (Flat row, no card-in-card) */}
-          <div className="flex items-center gap-3.5 pb-4 border-b border-border">
+          <div className="flex items-center gap-3.5 pb-4 border-b border-border min-w-0">
             <Avatar name={recipientName} size="md" />
-            <div>
-              <h3 className="text-sm font-semibold text-text">{recipientName}</h3>
-              <p className="text-xs text-text-muted font-mono tabular-nums">+91 {recipientPhone}</p>
+            <div className="min-w-0 flex-1">
+              <h3 className="text-sm font-semibold text-text truncate">{recipientName}</h3>
+              <p className="text-xs text-text-muted font-mono tabular-nums truncate">+91 {recipientPhone}</p>
             </div>
           </div>
 
@@ -255,7 +257,7 @@ function TransactionContent() {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               disabled={loading}
-              className="w-full px-3.5 py-2.5 bg-surface border border-border rounded-[8px] text-xs placeholder-text-faint text-text focus:outline-none focus:ring-2 focus:ring-primary/10 focus:border-primary transition-all shadow-xs"
+              className="w-full min-h-[44px] sm:min-h-0 px-3.5 py-2.5 bg-surface border border-border rounded-[8px] text-base sm:text-xs placeholder-text-faint text-text focus:outline-none focus:ring-2 focus:ring-primary/10 focus:border-primary transition-all shadow-xs"
             />
           </div>
 

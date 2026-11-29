@@ -30,7 +30,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      "inline-flex items-center justify-center font-medium rounded-md transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none active:scale-[0.98] select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
+      "inline-flex items-center justify-center max-w-full font-medium rounded-md transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none active:scale-[0.98] select-none sm:whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
 
     const variantStyles: Record<string, string> = {
       primary:
@@ -48,9 +48,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const sizeStyles: Record<string, string> = {
-      sm: "h-9 px-3.5 text-xs gap-2",
-      md: "h-10 px-4 text-sm gap-2",
-      lg: "h-12 px-6 text-base gap-2.5",
+      sm: "min-h-[44px] sm:min-h-0 sm:h-9 px-3.5 text-xs gap-2",
+      md: "min-h-[44px] sm:min-h-0 sm:h-10 px-4 text-sm gap-2",
+      lg: "min-h-[48px] h-12 px-5 sm:px-6 text-base gap-2.5",
     };
 
     const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -74,7 +74,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ) : (
           icon && <span className="shrink-0 inline-flex items-center">{icon}</span>
         )}
-        <span className="inline-flex items-center gap-2 whitespace-nowrap">{children}</span>
+        <span className="inline-flex items-center justify-center gap-2 min-w-0 sm:whitespace-nowrap">{children}</span>
         {!loading && iconRight && <span className="shrink-0 inline-flex items-center">{iconRight}</span>}
       </button>
     );

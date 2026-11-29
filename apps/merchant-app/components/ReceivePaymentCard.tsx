@@ -66,7 +66,7 @@ export function ReceivePaymentCard({ businessName }: ReceivePaymentCardProps) {
 
   return (
     <>
-      <div className="bg-surface border border-border rounded-[10px] p-6 space-y-5 flex flex-col justify-between">
+      <div className="bg-surface border border-border rounded-[10px] p-4 sm:p-6 space-y-5 flex flex-col justify-between">
         {/* Card Header */}
         <div className="pb-4 border-b border-border">
           <h3 className="text-sm font-semibold text-text">Create charge request</h3>
@@ -81,7 +81,7 @@ export function ReceivePaymentCard({ businessName }: ReceivePaymentCardProps) {
               Charge amount
             </label>
             <div className="relative flex items-center bg-surface border border-border rounded-[8px] px-3.5 py-2.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/10 transition-all">
-              <span className="text-xl font-mono text-text-muted mr-2 font-medium">₹</span>
+              <span className="text-xl font-mono text-text-muted mr-2 font-medium shrink-0">₹</span>
               <input
                 type="number"
                 placeholder="0.00"
@@ -89,7 +89,7 @@ export function ReceivePaymentCard({ businessName }: ReceivePaymentCardProps) {
                 onChange={(e) => setAmount(e.target.value)}
                 min="1"
                 step="any"
-                className="w-full text-xl font-medium font-mono tabular-nums text-text bg-transparent outline-none placeholder-text-faint"
+                className="w-full min-w-0 text-xl font-medium font-mono tabular-nums text-text bg-transparent outline-none placeholder-text-faint"
               />
             </div>
           </div>
@@ -103,7 +103,7 @@ export function ReceivePaymentCard({ businessName }: ReceivePaymentCardProps) {
                   key={chip}
                   type="button"
                   onClick={() => setAmount(chip.toString())}
-                  className={`py-1.5 px-3 rounded-[6px] text-xs font-mono font-medium border transition-colors cursor-pointer ${
+                  className={`min-h-[44px] sm:min-h-0 py-1.5 px-3 rounded-[6px] text-xs font-mono font-medium border transition-colors cursor-pointer ${
                     amount === chip.toString()
                       ? "bg-primary text-primary-fg border-primary"
                       : "bg-surface-subtle text-text border border-border hover:bg-surface"
@@ -125,7 +125,7 @@ export function ReceivePaymentCard({ businessName }: ReceivePaymentCardProps) {
               placeholder="e.g. Table 4 Order, Grocery Basket #102"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full text-xs text-text bg-surface p-2.5 rounded-[8px] border border-border outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-colors placeholder-text-faint"
+              className="w-full min-h-[44px] sm:min-h-0 text-base sm:text-xs text-text bg-surface p-2.5 rounded-[8px] border border-border outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-colors placeholder-text-faint"
             />
           </div>
 

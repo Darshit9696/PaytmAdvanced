@@ -11,7 +11,6 @@ import {
   Store,
   User,
   LogOut,
-  Scale,
   Menu,
   X,
   CreditCard,
@@ -42,8 +41,6 @@ export default function DashboardLayout({
         return "Send Money";
       case "/dashboard/transactions":
         return "Transactions";
-      case "/dashboard/reconciliation":
-        return "Ledger & Audit";
       case "/dashboard/merchant":
         return "Merchant Portal";
       case "/dashboard/profile":
@@ -94,7 +91,7 @@ export default function DashboardLayout({
   ];
 
   return (
-    <div className="flex h-screen bg-bg text-text font-sans overflow-hidden">
+    <div className="flex h-dvh bg-bg text-text font-sans overflow-hidden">
       
       {/* 1. DESKTOP SLIM LEFT RAIL */}
       <aside className="w-60 bg-surface border-r border-border flex flex-col p-4 hidden md:flex shrink-0">
@@ -107,7 +104,7 @@ export default function DashboardLayout({
           <div className="flex flex-col">
             <span className="text-sm font-semibold tracking-tight text-text">PayPulse</span>
             <span className="text-xs text-text-muted">
-              Personal ledger
+              Personal account
             </span>
           </div>
         </Link>
@@ -137,12 +134,6 @@ export default function DashboardLayout({
             icon={<History className="w-4 h-4" />}
             label="Transactions"
             active={pathname === "/dashboard/transactions"}
-          />
-          <RailItem
-            href="/dashboard/reconciliation"
-            icon={<Scale className="w-4 h-4" />}
-            label="Ledger Audit"
-            active={pathname === "/dashboard/reconciliation"}
           />
           <RailItem
             href="/dashboard/merchant"
@@ -191,10 +182,10 @@ export default function DashboardLayout({
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         
         {/* Top Header Bar */}
-        <header className="bg-surface/90 backdrop-blur-xs border-b border-border px-4 sm:px-6 md:px-8 py-3 flex items-center justify-between z-30 shrink-0">
+        <header className="relative bg-surface/90 backdrop-blur-xs border-b border-border px-4 sm:px-6 md:px-8 py-2.5 md:py-3 flex items-center justify-between z-40 shrink-0">
           
           {/* Mobile Brand Link */}
-          <Link href="/" className="flex items-center gap-2 md:hidden">
+          <Link href="/" className="flex items-center gap-2 md:hidden min-h-[44px] pr-2">
             <div className="w-7 h-7 rounded-sm bg-primary text-primary-fg flex items-center justify-center font-bold text-xs select-none">
               P
             </div>
@@ -218,86 +209,93 @@ export default function DashboardLayout({
             {/* Mobile Drawer Menu Toggle */}
             <button
               onClick={() => setIsMobileDrawerOpen(!isMobileDrawerOpen)}
-              className="md:hidden p-2 text-text-muted hover:text-text rounded-sm border border-border bg-surface cursor-pointer"
+              className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center p-2 text-text-muted hover:text-text rounded-sm border border-border bg-surface cursor-pointer"
               aria-label="Toggle menu"
+              aria-expanded={isMobileDrawerOpen}
             >
               {isMobileDrawerOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
+
+          {/* Mobile Full Menu Drawer (Overlay) */}
+          {isMobileDrawerOpen && (
+            <>
+              <div
+                className="fixed inset-0 top-full bg-[#0E1512]/30 backdrop-blur-[1px] z-30 md:hidden"
+                onClick={() => setIsMobileDrawerOpen(false)}
+                aria-hidden="true"
+              />
+              <div className="md:hidden absolute left-0 right-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto bg-surface border-b border-border shadow-lg px-4 py-3 space-y-1 z-40 animate-in fade-in slide-in-from-top-2 duration-150">
+                <RailItem
+                  href="/dashboard"
+                  icon={<LayoutDashboard className="w-4 h-4" />}
+                  label="Dashboard"
+                  active={pathname === "/dashboard"}
+                  onClick={() => setIsMobileDrawerOpen(false)}
+                  mobile
+                />
+                <RailItem
+                  href="/dashboard/transfer"
+                  icon={<Send className="w-4 h-4" />}
+                  label="Send Money"
+                  active={pathname === "/dashboard/transfer"}
+                  onClick={() => setIsMobileDrawerOpen(false)}
+                  mobile
+                />
+                <RailItem
+                  href="/dashboard/scan"
+                  icon={<QrCode className="w-4 h-4" />}
+                  label="Scan & Pay"
+                  active={pathname === "/dashboard/scan"}
+                  onClick={() => setIsMobileDrawerOpen(false)}
+                  mobile
+                />
+                <RailItem
+                  href="/dashboard/transactions"
+                  icon={<History className="w-4 h-4" />}
+                  label="Transactions"
+                  active={pathname === "/dashboard/transactions"}
+                  onClick={() => setIsMobileDrawerOpen(false)}
+                  mobile
+                />
+                <RailItem
+                  href="/dashboard/merchant"
+                  icon={<Store className="w-4 h-4" />}
+                  label="Merchant Gateway"
+                  active={pathname === "/dashboard/merchant"}
+                  onClick={() => setIsMobileDrawerOpen(false)}
+                  mobile
+                />
+                <RailItem
+                  href="/dashboard/profile"
+                  icon={<User className="w-4 h-4" />}
+                  label="Account Profile"
+                  active={pathname === "/dashboard/profile"}
+                  onClick={() => setIsMobileDrawerOpen(false)}
+                  mobile
+                />
+
+                <div className="pt-2 mt-2 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-text-muted">Color theme</span>
+                  <ThemeToggle variant="segmented" />
+                </div>
+
+                <div className="pt-2 border-t border-border flex items-center justify-between gap-2 text-xs">
+                  <span className="text-text-muted truncate min-w-0">Signed in as {userName}</span>
+                  <button
+                    onClick={() => signOut({ callbackUrl: "/login" })}
+                    className="min-h-[44px] px-2 font-medium text-danger hover:underline flex items-center gap-1 shrink-0 cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" /> Sign out
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
         </header>
 
-        {/* Mobile Full Menu Drawer */}
-        {isMobileDrawerOpen && (
-          <div className="md:hidden bg-surface border-b border-border px-4 py-3 space-y-1 z-30 animate-in fade-in slide-in-from-top-2 duration-150">
-            <RailItem
-              href="/dashboard"
-              icon={<LayoutDashboard className="w-4 h-4" />}
-              label="Dashboard"
-              active={pathname === "/dashboard"}
-              onClick={() => setIsMobileDrawerOpen(false)}
-            />
-            <RailItem
-              href="/dashboard/transfer"
-              icon={<Send className="w-4 h-4" />}
-              label="Send Money"
-              active={pathname === "/dashboard/transfer"}
-              onClick={() => setIsMobileDrawerOpen(false)}
-            />
-            <RailItem
-              href="/dashboard/scan"
-              icon={<QrCode className="w-4 h-4" />}
-              label="Scan & Pay"
-              active={pathname === "/dashboard/scan"}
-              onClick={() => setIsMobileDrawerOpen(false)}
-            />
-            <RailItem
-              href="/dashboard/transactions"
-              icon={<History className="w-4 h-4" />}
-              label="Transactions"
-              active={pathname === "/dashboard/transactions"}
-              onClick={() => setIsMobileDrawerOpen(false)}
-            />
-            <RailItem
-              href="/dashboard/reconciliation"
-              icon={<Scale className="w-4 h-4" />}
-              label="Ledger Audit"
-              active={pathname === "/dashboard/reconciliation"}
-              onClick={() => setIsMobileDrawerOpen(false)}
-            />
-            <RailItem
-              href="/dashboard/merchant"
-              icon={<Store className="w-4 h-4" />}
-              label="Merchant Gateway"
-              active={pathname === "/dashboard/merchant"}
-              onClick={() => setIsMobileDrawerOpen(false)}
-            />
-            <RailItem
-              href="/dashboard/profile"
-              icon={<User className="w-4 h-4" />}
-              label="Account Profile"
-              active={pathname === "/dashboard/profile"}
-              onClick={() => setIsMobileDrawerOpen(false)}
-            />
-
-            <div className="pt-2 mt-2 border-t border-border flex items-center justify-between text-xs">
-              <span className="text-text-muted">Color theme</span>
-              <ThemeToggle variant="segmented" />
-            </div>
-
-            <div className="pt-2 border-t border-border flex items-center justify-between text-xs">
-              <span className="text-text-muted truncate">Signed in as {userName}</span>
-              <button
-                onClick={() => signOut({ callbackUrl: "/login" })}
-                className="font-medium text-danger hover:underline flex items-center gap-1"
-              >
-                <LogOut className="w-3.5 h-3.5" /> Sign out
-              </button>
-            </div>
-          </div>
-        )}
-
         {/* Main Content Body */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 pb-20 md:pb-8">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 md:p-8 pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-8">
           <div className="max-w-[1100px] w-full" style={{ maxWidth: 1100 }}>
             {children}
           </div>
@@ -317,18 +315,20 @@ function RailItem({
   label,
   active = false,
   onClick,
+  mobile = false,
 }: {
   href: string;
   icon: React.ReactNode;
   label: string;
   active?: boolean;
   onClick?: () => void;
+  mobile?: boolean;
 }) {
   return (
     <Link
       href={href}
       onClick={onClick}
-      className={`flex items-center gap-2.5 px-3 py-2 rounded-sm text-xs font-medium transition-all duration-150 cursor-pointer ${
+      className={`flex items-center gap-2.5 px-3 ${mobile ? "min-h-[44px] py-2.5 text-sm" : "py-2 text-xs"} rounded-sm font-medium transition-all duration-150 cursor-pointer ${
         active
           ? "bg-primary-tint text-primary font-semibold border-l-2 border-primary"
           : "text-text-muted hover:text-text hover:bg-surface-subtle"

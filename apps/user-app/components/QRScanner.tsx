@@ -657,21 +657,21 @@ export function QRScanner({ onStatusChange }: QRScannerProps = {}) {
   return (
     <div className="space-y-6 font-sans">
       {/* Scanner Viewport Box */}
-      <div className="relative bg-surface border border-border rounded-[10px] p-6 sm:p-8 overflow-hidden">
+      <div className="relative bg-surface border border-border rounded-[10px] p-4 sm:p-8 overflow-hidden">
         {/* Top Instructions / Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-border">
-          <div>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 sm:pb-5 border-b border-border">
+          <div className="min-w-0">
             <h2 className="text-sm font-semibold text-text">QR Viewfinder</h2>
-            <p className="text-xs text-text-muted">
+            <p className="text-xs text-text-muted truncate">
               {activeCameraLabel ? `Active: ${activeCameraLabel}` : "Position merchant QR code within the frame"}
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => startScanner()}
               disabled={isLoading}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-surface-subtle hover:bg-surface text-text text-xs font-medium border border-border transition-colors cursor-pointer disabled:opacity-50"
+              className="min-h-[44px] sm:min-h-0 flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-surface-subtle hover:bg-surface text-text text-xs font-medium border border-border transition-colors cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
               <span>Restart Camera</span>
@@ -679,7 +679,7 @@ export function QRScanner({ onStatusChange }: QRScannerProps = {}) {
 
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-primary hover:bg-primary-hover text-primary-fg text-xs font-medium transition-colors cursor-pointer border border-primary"
+              className="min-h-[44px] sm:min-h-0 flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-primary hover:bg-primary-hover text-primary-fg text-xs font-medium transition-colors cursor-pointer border border-primary"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Upload Image</span>
@@ -749,10 +749,10 @@ export function QRScanner({ onStatusChange }: QRScannerProps = {}) {
                       : "No camera device was detected on this system. You can upload a merchant QR image or screenshot to proceed."}
                   </p>
                 </div>
-                <div className="flex flex-col sm:flex-row gap-2 pt-2">
+                <div className="flex flex-col sm:flex-row gap-2 pt-2 w-full sm:w-auto">
                   <button
                     onClick={() => startScanner()}
-                    className="px-3.5 py-1.5 bg-primary hover:bg-primary-hover text-primary-fg rounded-[6px] text-xs font-medium transition-colors border border-primary cursor-pointer whitespace-nowrap"
+                    className="min-h-[44px] sm:min-h-0 px-3.5 py-2 sm:py-1.5 bg-primary hover:bg-primary-hover text-primary-fg rounded-[6px] text-xs font-medium transition-colors border border-primary cursor-pointer whitespace-nowrap"
                   >
                     {currentStatus === "permission_denied"
                       ? "Grant Permission & Retry"
@@ -760,7 +760,7 @@ export function QRScanner({ onStatusChange }: QRScannerProps = {}) {
                   </button>
                   <button
                     onClick={() => fileInputRef.current?.click()}
-                    className="px-3.5 py-1.5 bg-surface text-text border border-border rounded-[6px] text-xs font-medium hover:bg-surface-subtle transition-colors cursor-pointer whitespace-nowrap"
+                    className="min-h-[44px] sm:min-h-0 px-3.5 py-2 sm:py-1.5 bg-surface text-text border border-border rounded-[6px] text-xs font-medium hover:bg-surface-subtle transition-colors cursor-pointer whitespace-nowrap"
                   >
                     Upload QR Image
                   </button>

@@ -117,7 +117,7 @@ export default function TransactionHistory() {
       {/* Top Header */}
       <PageHeader
         title="Transactions"
-        subtitle="Complete ledger history of wallet transfers"
+        subtitle="Complete history of wallet transfers"
         actions={
           <div className="flex items-center gap-2 text-xs text-text-muted">
             <FileText className="w-3.5 h-3.5 text-primary" />
@@ -127,37 +127,37 @@ export default function TransactionHistory() {
       />
 
       {/* Action Controls Panel */}
-      <div className="bg-surface border border-border rounded-[10px] p-4 shadow-xs space-y-3">
-        <div className="bg-surface-subtle border border-border p-2 rounded-[8px] flex items-center gap-3 px-3.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/10 transition-all shadow-xs">
+      <div className="bg-surface border border-border rounded-[10px] p-3.5 sm:p-4 shadow-xs space-y-3">
+        <div className="bg-surface-subtle border border-border min-h-[44px] sm:min-h-0 p-2 rounded-[8px] flex items-center gap-3 px-3.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/10 transition-all shadow-xs">
           <Search className="w-4 h-4 text-text-muted shrink-0" />
           <input
             type="text"
             placeholder="Search by contact name, phone, or remarks..."
             value={searchQuery}
             onChange={handleSearchChange}
-            className="w-full bg-transparent outline-none text-text placeholder-text-faint text-sm py-1"
+            className="w-full min-w-0 bg-transparent outline-none text-text placeholder-text-faint text-base sm:text-sm py-1"
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pt-1">
           {/* Segmented Filter Buttons */}
-          <div className="flex bg-surface-subtle p-0.5 rounded-[8px] border border-border">
+          <div className="flex w-full sm:w-auto overflow-x-auto bg-surface-subtle p-0.5 rounded-[8px] border border-border">
             {(["ALL", "SENT", "RECEIVED"] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => handleFilterChange(tab)}
-                className={`px-3.5 py-1.5 rounded-[6px] text-xs font-medium transition-all cursor-pointer ${
+                className={`flex-1 sm:flex-initial min-h-[44px] sm:min-h-0 px-2.5 sm:px-3.5 py-1.5 rounded-[6px] text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
                   filter === tab
                     ? "bg-surface text-text shadow-xs border border-border font-semibold"
                     : "text-text-muted hover:text-text"
                 }`}
               >
-                {tab === "ALL" ? "All Payments" : tab === "SENT" ? "Paid Out (Debits)" : "Received (Credits)"}
+                {tab === "ALL" ? "All Payments" : tab === "SENT" ? "Paid Out" : "Received"}
               </button>
             ))}
           </div>
 
-          <span className="text-[11px] text-text-faint">
+          <span className="text-[11px] text-text-faint self-end sm:self-auto">
             Page {currentPage} of {totalPages || 1}
           </span>
         </div>
@@ -184,11 +184,11 @@ export default function TransactionHistory() {
               return (
                 <div
                   key={tx.id}
-                  className="p-4 hover:bg-surface-subtle transition-colors flex items-center justify-between group"
+                  className="p-3.5 sm:p-4 hover:bg-surface-subtle transition-colors flex items-start sm:items-center justify-between gap-3 group"
                 >
-                  <div className="flex items-center gap-3.5">
+                  <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
                     <div
-                      className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 ${
+                      className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 ${
                         isSent
                           ? "bg-danger-subtle/40 border-danger/20 text-danger"
                           : "bg-success-subtle/40 border-success/20 text-success"
@@ -201,22 +201,22 @@ export default function TransactionHistory() {
                       )}
                     </div>
 
-                    <div>
-                      <h4 className="text-sm font-semibold text-text">
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-sm font-semibold text-text truncate">
                         {displayUser?.name || "PayPulse User"}
                       </h4>
-                      <p className="text-xs text-text-muted font-mono mt-0.5">
+                      <p className="text-xs text-text-muted font-mono mt-0.5 break-words">
                         +91 {displayUser?.number} • {formatDate(tx.createdAt)}
                       </p>
                       {tx.note && (
-                        <p className="text-[11px] bg-surface-subtle text-text-muted px-2 py-0.5 rounded-[4px] inline-block mt-1 font-sans border border-border">
+                        <p className="text-[11px] bg-surface-subtle text-text-muted px-2 py-0.5 rounded-[4px] inline-block max-w-full break-words mt-1 font-sans border border-border">
                           Ref: {tx.note}
                         </p>
                       )}
                     </div>
                   </div>
 
-                  <div className="text-right">
+                  <div className="text-right shrink-0">
                     <Amount
                       value={tx.amount}
                       sign={isSent ? "negative" : "positive"}
@@ -237,8 +237,8 @@ export default function TransactionHistory() {
 
       {/* Pagination Controls */}
       {!loading && filteredTransactions.length > 0 && (
-        <div className="flex items-center justify-between bg-surface px-4 py-3 rounded-[10px] border border-border shadow-xs">
-          <span className="text-xs font-medium text-text-muted">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-surface px-4 py-3 rounded-[10px] border border-border shadow-xs">
+          <span className="text-xs font-medium text-text-muted text-center sm:text-left">
             Showing <strong className="font-mono text-text">{startIndex + 1}</strong> to{" "}
             <strong className="font-mono text-text">
               {Math.min(startIndex + ITEMS_PER_PAGE, filteredTransactions.length)}
@@ -246,11 +246,11 @@ export default function TransactionHistory() {
             of <strong className="font-mono text-text">{filteredTransactions.length}</strong>
           </span>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             <button
               onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
               disabled={currentPage === 1}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] border border-border text-xs font-medium text-text hover:bg-surface-subtle disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer shadow-xs"
+              className="flex-1 sm:flex-initial min-h-[44px] sm:min-h-0 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[6px] border border-border text-xs font-medium text-text hover:bg-surface-subtle disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer shadow-xs"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
               <span>Prev</span>
@@ -259,7 +259,7 @@ export default function TransactionHistory() {
             <button
               onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
               disabled={currentPage === totalPages || totalPages === 0}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] border border-border text-xs font-medium text-text hover:bg-surface-subtle disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer shadow-xs"
+              className="flex-1 sm:flex-initial min-h-[44px] sm:min-h-0 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[6px] border border-border text-xs font-medium text-text hover:bg-surface-subtle disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer shadow-xs"
             >
               <span>Next</span>
               <ChevronRight className="w-3.5 h-3.5" />

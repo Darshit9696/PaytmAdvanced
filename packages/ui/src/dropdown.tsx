@@ -38,7 +38,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
 
       {isOpen && (
         <div
-          className={`absolute ${align === "right" ? "right-0" : "left-0"} mt-1.5 w-56 rounded-md bg-surface border border-border shadow-lg py-1 z-50 focus:outline-none animate-in fade-in zoom-in-95 duration-100 ${className}`}
+          className={`absolute ${align === "right" ? "right-0" : "left-0"} mt-1.5 w-56 max-w-[calc(100vw-2rem)] max-h-[min(320px,calc(100dvh-6rem))] overflow-y-auto rounded-md bg-surface border border-border shadow-lg py-1 z-50 focus:outline-none animate-in fade-in zoom-in-95 duration-100 ${className}`}
         >
           {children}
         </div>
@@ -59,7 +59,7 @@ export const DropdownItem: React.FC<{
     <button
       disabled={disabled}
       onClick={onClick}
-      className={`w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-left transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+      className={`w-full min-h-[44px] sm:min-h-0 flex items-center gap-2.5 px-3.5 py-2.5 sm:py-2 text-xs font-medium text-left transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
         danger
           ? "text-danger hover:bg-danger-tint"
           : "text-text hover:bg-surface-subtle"

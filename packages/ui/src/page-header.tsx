@@ -49,20 +49,20 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           </nav>
         )}
 
-        <div className="flex items-center gap-2.5">
-          <h1 className="text-2xl font-semibold tracking-tight text-text">{title}</h1>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-text">{title}</h1>
           {badge}
         </div>
 
         {sub && (
-          <p className="text-xs sm:text-sm text-text-muted truncate max-w-2xl">
+          <p className="text-xs sm:text-sm text-text-muted max-w-2xl break-words">
             {sub}
           </p>
         )}
       </div>
 
       {actions && (
-        <div className="flex items-center gap-2.5 self-start sm:self-auto shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto shrink-0 max-w-full">
           {actions}
         </div>
       )}

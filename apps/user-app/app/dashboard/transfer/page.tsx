@@ -158,7 +158,7 @@ function SendMoneyContent() {
 
       setStatus({
         type: "success",
-        message: `Successfully transferred ₹${amount} to ${selectedUser.name}. Double-entry ledger entry committed.`,
+        message: `Successfully transferred ₹${amount} to ${selectedUser.name}. Transfer completed successfully.`,
       });
 
       setAmount("");
@@ -188,7 +188,7 @@ function SendMoneyContent() {
     <div className="max-w-[1100px] w-full space-y-6 font-sans">
       <PageHeader
         title="Send Money"
-        subtitle="Direct peer-to-peer ledger transfer"
+        subtitle="Direct peer-to-peer wallet transfer"
       />
 
       <div className="max-w-xl space-y-6">
@@ -212,48 +212,48 @@ function SendMoneyContent() {
         )}
 
         {/* Main Card */}
-        <div className="bg-surface border border-border rounded-[10px] p-6 shadow-xs space-y-6">
+        <div className="bg-surface border border-border rounded-[10px] p-4 sm:p-6 shadow-xs space-y-6">
           {/* Step 1: Select Recipient */}
           {!selectedUser ? (
             <div className="space-y-4">
-              <div className="flex justify-between items-center">
+              <div className="flex flex-wrap justify-between items-center gap-2">
                 <label className="text-xs font-medium text-text-muted">
                   1. Select recipient
                 </label>
                 <span className="text-[11px] text-text-faint">Search by name or number</span>
               </div>
 
-              <div className="bg-surface-subtle border border-border p-2 rounded-[8px] flex items-center gap-3 px-3.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/10 transition-all shadow-xs">
+              <div className="bg-surface-subtle border border-border min-h-[44px] sm:min-h-0 p-2 rounded-[8px] flex items-center gap-3 px-3.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/10 transition-all shadow-xs">
                 <Search className="w-4 h-4 text-text-muted shrink-0" />
                 <input
                   type="text"
                   placeholder="Search recipient name or mobile number..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-transparent outline-none text-text placeholder-text-faint text-sm py-1"
+                  className="w-full min-w-0 bg-transparent outline-none text-text placeholder-text-faint text-base sm:text-sm py-1"
                   autoFocus
                 />
               </div>
 
               {/* Search Results */}
               {users.length > 0 && (
-                <div className="divide-y divide-border max-h-[420px] overflow-y-auto pb-6">
+                <div className="divide-y divide-border max-h-[min(420px,55dvh)] overflow-y-auto pb-4">
                   {users.map((u) => (
                     <div
                       key={u.id}
                       onClick={() => setSelectedUser(u)}
-                      className="py-3.5 px-2 hover:bg-surface-subtle/80 rounded-[6px] cursor-pointer flex items-center justify-between transition-colors group"
+                      className="min-h-[52px] py-3 px-2 hover:bg-surface-subtle/80 rounded-[6px] cursor-pointer flex items-center justify-between gap-2 transition-colors group"
                     >
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
                         <Avatar name={u.name} size="md" />
-                        <div>
-                          <p className="text-sm font-medium text-text group-hover:text-primary transition-colors">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-medium text-text group-hover:text-primary transition-colors truncate">
                             {u.name}
                           </p>
-                          <p className="text-xs text-text-muted font-mono">+91 {u.number}</p>
+                          <p className="text-xs text-text-muted font-mono truncate">+91 {u.number}</p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1.5 text-xs font-medium text-primary opacity-80 group-hover:opacity-100 transition-opacity">
+                      <div className="shrink-0 flex items-center gap-1.5 text-xs font-medium text-primary opacity-80 group-hover:opacity-100 transition-opacity">
                         <span>Select</span>
                         <Send className="w-3.5 h-3.5" />
                       </div>
@@ -263,7 +263,7 @@ function SendMoneyContent() {
               )}
 
               {searchQuery && users.length === 0 && (
-                <p className="text-xs text-text-muted text-center py-8">
+                <p className="text-xs text-text-muted text-center py-8 break-words">
                   No registered contact found matching &ldquo;{searchQuery}&rdquo;
                 </p>
               )}
@@ -278,18 +278,18 @@ function SendMoneyContent() {
             /* Step 2: Payment Form */
             <form onSubmit={handleTransfer} className="space-y-5">
               {/* Recipient summary (Flat divider, no card-in-card) */}
-              <div className="flex items-center justify-between pb-4 border-b border-border">
-                <div className="flex items-center gap-3">
+              <div className="flex items-center justify-between gap-3 pb-4 border-b border-border">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
                   <Avatar name={selectedUser.name} size="md" />
-                  <div>
-                    <p className="text-sm font-medium text-text">{selectedUser.name}</p>
-                    <p className="text-xs text-text-muted font-mono">+91 {selectedUser.number}</p>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-text truncate">{selectedUser.name}</p>
+                    <p className="text-xs text-text-muted font-mono truncate">+91 {selectedUser.number}</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedUser(null)}
-                  className="text-xs font-medium text-primary hover:underline cursor-pointer"
+                  className="shrink-0 min-h-[44px] sm:min-h-0 px-2 text-xs font-medium text-primary hover:underline cursor-pointer"
                 >
                   Change
                 </button>
@@ -301,7 +301,7 @@ function SendMoneyContent() {
                   Transfer amount
                 </label>
                 <div className="flex items-center bg-surface border border-border rounded-[8px] px-4 py-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/10 transition-all shadow-xs">
-                  <span className="text-2xl font-mono text-text-muted mr-2 font-medium">₹</span>
+                  <span className="text-2xl font-mono text-text-muted mr-2 font-medium shrink-0">₹</span>
                   <input
                     type="number"
                     placeholder="0.00"
@@ -309,7 +309,7 @@ function SendMoneyContent() {
                     onChange={(e) => setAmount(e.target.value)}
                     min="1"
                     step="any"
-                    className="w-full text-2xl font-semibold font-mono tabular-nums text-text bg-transparent outline-none placeholder-text-faint"
+                    className="w-full min-w-0 text-2xl font-semibold font-mono tabular-nums text-text bg-transparent outline-none placeholder-text-faint"
                     required
                     autoFocus
                   />
@@ -327,7 +327,7 @@ function SendMoneyContent() {
                       type="button"
                       key={cat}
                       onClick={() => setCategory(cat)}
-                      className={`py-2 px-3 rounded-[6px] text-xs font-medium border transition-all cursor-pointer ${
+                      className={`min-h-[44px] sm:min-h-0 py-2 px-3 rounded-[6px] text-xs font-medium border transition-all cursor-pointer ${
                         category === cat
                           ? "bg-primary text-primary-fg border-primary shadow-xs"
                           : "bg-surface-subtle text-text-muted border-border hover:text-text hover:bg-surface"
@@ -349,7 +349,7 @@ function SendMoneyContent() {
                   placeholder="e.g. Dinner share, Rent payment"
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  className="w-full text-sm text-text bg-surface p-3 rounded-[8px] border border-border outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all shadow-xs placeholder-text-faint"
+                  className="w-full min-h-[44px] sm:min-h-0 text-base sm:text-sm text-text bg-surface p-3 rounded-[8px] border border-border outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all shadow-xs placeholder-text-faint"
                 />
               </div>
 
@@ -363,7 +363,7 @@ function SendMoneyContent() {
                 disabled={loading || !amount}
               >
                 <Send className="w-4 h-4 mr-1.5" />
-                <span>{loading ? "Committing Ledger Transfer..." : `Transfer ₹${amount || "0"}`}</span>
+                <span>{loading ? "Processing Transfer..." : `Transfer ₹${amount || "0"}`}</span>
               </Button>
             </form>
           )}

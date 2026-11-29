@@ -70,8 +70,7 @@ export function NotificationBell() {
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label="View notifications"
         aria-expanded={isOpen}
-        style={{ width: 36, height: 36, minWidth: 36, minHeight: 36 }}
-        className={`w-[36px] h-[36px] min-w-[36px] min-h-[36px] flex items-center justify-center shrink-0 rounded-md transition-all duration-150 relative cursor-pointer border ${
+        className={`w-[44px] h-[44px] min-w-[44px] min-h-[44px] sm:w-[36px] sm:h-[36px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center shrink-0 rounded-md transition-all duration-150 relative cursor-pointer border ${
           isOpen
             ? "bg-primary-tint text-primary border-primary/30"
             : "bg-surface hover:bg-surface-subtle text-text-muted hover:text-text border-border"

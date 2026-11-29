@@ -14,7 +14,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         <select
           ref={ref}
           disabled={disabled}
-          className={`w-full appearance-none bg-surface border rounded-sm px-3 py-2 pr-9 text-sm text-text outline-none transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+          className={`w-full min-h-[44px] sm:min-h-0 appearance-none bg-surface border rounded-sm px-3 py-2.5 sm:py-2 pr-9 text-base sm:text-sm text-text outline-none transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
             error
               ? "border-danger ring-1 ring-danger/30"
               : "border-border hover:border-border-strong focus:border-primary focus:ring-2 focus:ring-primary/15"

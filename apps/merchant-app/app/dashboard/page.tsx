@@ -129,7 +129,7 @@ export default function MerchantDashboardPage() {
 
   if (status === "loading" || (loading && !merchant)) {
     return (
-      <div className="flex h-screen w-full items-center justify-center bg-bg font-sans">
+      <div className="flex h-dvh w-full items-center justify-center bg-bg font-sans">
         <div className="flex flex-col items-center gap-3 text-text-muted">
           <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin" />
           <p className="text-xs font-semibold">Loading Merchant Console...</p>
@@ -148,11 +148,11 @@ export default function MerchantDashboardPage() {
   const displayBalance = merchant?.balance ?? 0;
 
   return (
-    <div className="min-h-screen bg-bg text-text font-sans flex flex-col md:flex-row">
+    <div className="min-h-dvh bg-bg text-text font-sans flex flex-col md:flex-row">
       {/* --------------------------------------------------------------------- */}
       {/* 1. Dark Ink-Green Sidebar (#0F3D33) for Desktop                       */}
       {/* --------------------------------------------------------------------- */}
-      <aside className="hidden md:flex flex-col w-64 bg-[#0F3D33] text-white shrink-0 sticky top-0 h-screen border-r border-[#1F4D43] select-none justify-between p-5">
+      <aside className="hidden md:flex flex-col w-64 bg-[#0F3D33] text-white shrink-0 sticky top-0 h-dvh border-r border-[#1F4D43] select-none justify-between p-5">
         <div className="space-y-6">
           {/* Brand Logo */}
           <div className="flex items-center gap-3 pb-4 border-b border-white/10">
@@ -245,90 +245,115 @@ export default function MerchantDashboardPage() {
       {/* --------------------------------------------------------------------- */}
       {/* 2. Mobile Top Bar with Collapsible Drawer                            */}
       {/* --------------------------------------------------------------------- */}
-      <header className="md:hidden bg-[#0F3D33] text-white p-4 flex items-center justify-between sticky top-0 z-40 border-b border-[#1F4D43]">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-[6px] bg-white/10 flex items-center justify-center text-accent">
+      <header className="md:hidden bg-[#0F3D33] text-white px-4 py-2.5 flex items-center justify-between sticky top-0 z-40 border-b border-[#1F4D43]">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-[6px] bg-white/10 flex items-center justify-center text-accent shrink-0">
             <Building2 className="w-4 h-4" />
           </div>
-          <div>
-            <span className="font-semibold text-sm tracking-tight">PayPulse Business</span>
-            <span className="text-[10px] text-white/75 block -mt-0.5">{displayBusinessName}</span>
+          <div className="min-w-0">
+            <span className="font-semibold text-sm tracking-tight block truncate">PayPulse Business</span>
+            <span className="text-[10px] text-white/75 block -mt-0.5 truncate">{displayBusinessName}</span>
           </div>
         </div>
 
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-1.5 rounded-[6px] bg-white/10 text-white cursor-pointer"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-[6px] bg-white/10 text-white cursor-pointer shrink-0"
+          aria-label="Toggle menu"
+          aria-expanded={mobileMenuOpen}
         >
           {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
+
+        {/* Mobile Drawer Menu */}
+        {mobileMenuOpen && (
+          <>
+            <div
+              className="fixed inset-0 top-full bg-[#0E1512]/40 z-30 md:hidden"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-hidden="true"
+            />
+            <div className="md:hidden absolute left-0 right-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto bg-[#0F3D33] text-white p-4 space-y-3 border-b border-[#1F4D43] shadow-xl z-40 animate-in fade-in duration-150">
+              <nav className="space-y-1">
+                <a
+                  href="#overview"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-[6px] text-xs font-medium bg-white/15 text-white"
+                >
+                  <LayoutDashboard className="w-4 h-4 text-accent" />
+                  <span>Overview</span>
+                </a>
+                <a
+                  href="#charge"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-[6px] text-xs font-medium text-white/80 hover:bg-white/10"
+                >
+                  <QrCode className="w-4 h-4" />
+                  <span>Charge Terminal</span>
+                </a>
+                <a
+                  href="#analytics"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-[6px] text-xs font-medium text-white/80 hover:bg-white/10"
+                >
+                  <BarChart3 className="w-4 h-4" />
+                  <span>Sales Velocity</span>
+                </a>
+                <a
+                  href="#transactions"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-[6px] text-xs font-medium text-white/80 hover:bg-white/10"
+                >
+                  <History className="w-4 h-4" />
+                  <span>Customer Log</span>
+                </a>
+                <a
+                  href={personalWalletUrl}
+                  className="min-h-[44px] flex items-center justify-between px-3 py-2 rounded-[6px] text-xs font-medium text-accent hover:bg-white/10"
+                >
+                  <span>Personal Wallet</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              </nav>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 px-1 py-2 text-xs border-t border-white/10">
+                <span className="text-white/70">Theme</span>
+                <ThemeToggle variant="segmented" />
+              </div>
+
+              <button
+                onClick={() => signOut({ callbackUrl: "/login" })}
+                className="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-[6px] text-xs font-medium bg-white/10 text-white cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5 text-danger" />
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </>
+        )}
       </header>
-
-      {/* Mobile Drawer Menu */}
-      {mobileMenuOpen && (
-        <div className="md:hidden bg-[#0F3D33] text-white p-4 space-y-3 border-b border-[#1F4D43] animate-in fade-in duration-150">
-          <nav className="space-y-1">
-            <a
-              href="#overview"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 rounded-[6px] text-xs font-medium bg-white/15 text-white"
-            >
-              <LayoutDashboard className="w-4 h-4 text-accent" />
-              <span>Overview</span>
-            </a>
-            <a
-              href="#charge"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 rounded-[6px] text-xs font-medium text-white/70"
-            >
-              <QrCode className="w-4 h-4" />
-              <span>Charge Terminal</span>
-            </a>
-            <a
-              href={personalWalletUrl}
-              className="flex items-center justify-between px-3 py-2 rounded-[6px] text-xs font-medium text-accent"
-            >
-              <span>Personal Wallet</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-          </nav>
-
-          <div className="flex items-center justify-between px-1 py-2 text-xs border-t border-white/10">
-            <span className="text-white/70">Theme</span>
-            <ThemeToggle variant="segmented" />
-          </div>
-
-          <button
-            onClick={() => signOut({ callbackUrl: "/login" })}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-[6px] text-xs font-medium bg-white/10 text-white"
-          >
-            <LogOut className="w-3.5 h-3.5 text-danger" />
-            <span>Sign Out</span>
-          </button>
-        </div>
-      )}
 
       {/* --------------------------------------------------------------------- */}
       {/* 3. Main Light Content Area                                           */}
       {/* --------------------------------------------------------------------- */}
-      <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1400px] w-full">
+      <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1400px] w-full">
         {/* Top Header & Actions */}
         <PageHeader
           title="Store Settlement Console"
           subtitle="Live incoming customer transactions, dynamic terminal charges, and balance settlements."
           actions={
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
               <ThemeToggle variant="icon" />
 
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-[11px] font-medium text-amber-700 dark:text-amber-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
                 <span>Simulator • No Real Money</span>
               </div>
 
               <button
                 onClick={handleRefresh}
                 disabled={refreshing}
-                className="flex items-center gap-1.5 text-xs bg-surface hover:bg-surface-subtle text-text px-3 py-1.5 rounded-[6px] border border-border transition-colors cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 flex items-center gap-1.5 text-xs bg-surface hover:bg-surface-subtle text-text px-3 py-1.5 rounded-[6px] border border-border transition-colors cursor-pointer"
                 title="Refresh merchant balance"
               >
                 <RefreshCw className={`w-3.5 h-3.5 text-primary ${refreshing ? "animate-spin" : ""}`} />
@@ -339,27 +364,27 @@ export default function MerchantDashboardPage() {
         />
 
         {/* 1. Merchant Balance Hero Card (Flat, no card-in-card) */}
-        <div id="overview" className="bg-surface border border-border rounded-[10px] p-5 sm:px-6 sm:py-5 relative overflow-hidden">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-1.5">
+        <div id="overview" className="bg-surface border border-border rounded-[10px] p-4 sm:px-6 sm:py-5 relative overflow-hidden">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6">
+            <div className="space-y-1.5 min-w-0">
               <span className="text-xs font-medium text-text-muted block">
                 Merchant account
               </span>
-              <h2 className="text-base sm:text-lg font-semibold tracking-tight text-text">
+              <h2 className="text-base sm:text-lg font-semibold tracking-tight text-text break-words">
                 {displayBusinessName}
               </h2>
-              <div className="flex flex-wrap items-center gap-4 text-xs text-text-muted">
-                <span className="flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-text-faint" /> Owner: <strong className="text-text font-medium">{displayOwnerName}</strong>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-text-muted">
+                <span className="flex items-center gap-1.5 min-w-0">
+                  <User className="w-3.5 h-3.5 text-text-faint shrink-0" /> Owner: <strong className="text-text font-medium truncate">{displayOwnerName}</strong>
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-text-faint" /> Email: <strong className="text-text font-medium">{displayEmail}</strong>
+                <span className="flex items-center gap-1.5 min-w-0">
+                  <Mail className="w-3.5 h-3.5 text-text-faint shrink-0" /> Email: <strong className="text-text font-medium break-all">{displayEmail}</strong>
                 </span>
               </div>
             </div>
 
             {/* Balance Column (Flat border-l, no nested box) */}
-            <div className="flex flex-col justify-between md:border-l md:border-border md:pl-6 min-w-[240px]">
+            <div className="flex flex-col justify-between md:border-l md:border-border md:pl-6 sm:min-w-[240px]">
               <div className="flex items-center justify-between text-xs text-text-muted mb-1.5">
                 <span className="font-medium text-xs">Settled balance</span>
                 <Wallet className="w-3.5 h-3.5 text-primary" />

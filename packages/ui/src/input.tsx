@@ -49,7 +49,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           type={type}
           disabled={disabled}
-          className={`w-full bg-transparent px-3 py-2 text-sm text-text placeholder:text-text-faint outline-none font-sans disabled:cursor-not-allowed ${className}`}
+          className={`w-full min-w-0 min-h-[44px] sm:min-h-0 bg-transparent px-3 py-2.5 sm:py-2 text-base sm:text-sm text-text placeholder:text-text-faint outline-none font-sans disabled:cursor-not-allowed ${className}`}
           {...props}
         />
 

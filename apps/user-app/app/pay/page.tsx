@@ -170,13 +170,13 @@ function PayContent() {
   // 1. LOADING STATE
   if (isLoadingDetails) {
     return (
-      <div className="min-h-screen bg-bg text-text font-sans flex flex-col items-center justify-center p-4">
+      <div className="min-h-dvh bg-bg text-text font-sans flex flex-col items-center justify-center p-4">
         <div className="w-full max-w-md space-y-4">
           <div className="bg-surface border border-border rounded-[10px] p-8 text-center space-y-4 shadow-xs">
             <RefreshCw className="w-6 h-6 text-primary animate-spin mx-auto" />
             <div className="space-y-1">
               <h2 className="text-sm font-semibold text-text">Loading Payment Request</h2>
-              <p className="text-xs text-text-muted">Verifying merchant transaction ledger...</p>
+              <p className="text-xs text-text-muted">Verifying merchant transaction...</p>
             </div>
           </div>
         </div>
@@ -187,9 +187,9 @@ function PayContent() {
   // 2. ERROR / INVALID
   if (fetchError || !txDetails) {
     return (
-      <div className="min-h-screen bg-bg text-text font-sans flex flex-col items-center justify-center p-4">
+      <div className="min-h-dvh bg-bg text-text font-sans flex flex-col items-center justify-center p-4">
         <div className="w-full max-w-md space-y-4">
-          <div className="bg-surface border border-border rounded-[10px] p-8 text-center space-y-5 shadow-xs">
+          <div className="bg-surface border border-border rounded-[10px] p-5 sm:p-8 text-center space-y-5 shadow-xs">
             <div className="w-12 h-12 rounded-[8px] bg-danger-subtle/50 border border-danger/30 text-danger flex items-center justify-center mx-auto">
               <AlertTriangle className="w-6 h-6" />
             </div>
@@ -204,7 +204,7 @@ function PayContent() {
             <div className="space-y-2 pt-2">
               <Link
                 href="/dashboard/scan"
-                className="w-full inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-primary-fg font-medium py-2.5 px-4 rounded-[6px] text-xs transition-all shadow-xs"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-primary-fg font-medium py-2.5 px-4 rounded-[6px] text-xs transition-all shadow-xs"
               >
                 <QrCode className="w-3.5 h-3.5" />
                 <span>Scan Merchant QR Code</span>
@@ -212,7 +212,7 @@ function PayContent() {
 
               <Link
                 href="/dashboard"
-                className="w-full inline-flex items-center justify-center gap-2 bg-surface hover:bg-surface-subtle text-text font-medium py-2 px-4 rounded-[6px] border border-border text-xs transition-all"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-surface hover:bg-surface-subtle text-text font-medium py-2 px-4 rounded-[6px] border border-border text-xs transition-all"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Return to Dashboard</span>
@@ -230,9 +230,9 @@ function PayContent() {
     const resolvedTxId = txDetails?.transactionId || transactionId || "TXN_UNKNOWN";
 
     return (
-      <div className="min-h-screen bg-bg text-text font-sans flex flex-col items-center justify-center p-4">
+      <div className="min-h-dvh bg-bg text-text font-sans flex flex-col items-center justify-center p-4">
         <div className="w-full max-w-md space-y-4">
-          <div className="bg-surface border border-border rounded-[10px] p-6 sm:p-8 shadow-xs space-y-6 relative overflow-hidden">
+          <div className="bg-surface border border-border rounded-[10px] p-5 sm:p-8 shadow-xs space-y-6 relative overflow-hidden">
             <div className="absolute top-0 left-0 right-0 h-1 bg-emerald-600" />
 
             {/* Success Icon & Header */}
@@ -242,7 +242,7 @@ function PayContent() {
               </div>
               <div>
                 <h1 className="text-lg font-semibold text-text">Payment Confirmed</h1>
-                <p className="text-xs text-success font-medium">Debited from wallet ledger</p>
+                <p className="text-xs text-success font-medium">Debited from wallet</p>
               </div>
             </div>
 
@@ -256,18 +256,18 @@ function PayContent() {
 
             {/* Summary Details */}
             <div className="space-y-2.5 bg-surface-subtle border border-border rounded-[8px] p-4 text-xs">
-              <div className="flex items-center justify-between py-1 border-b border-border">
-                <span className="text-text-muted">Paid To</span>
-                <span className="font-semibold text-text flex items-center gap-1.5">
-                  <Store className="w-3.5 h-3.5 text-primary" />
-                  {businessName}
+              <div className="flex items-start justify-between gap-2 py-1 border-b border-border">
+                <span className="text-text-muted shrink-0">Paid To</span>
+                <span className="font-semibold text-text flex items-center gap-1.5 min-w-0 break-words text-right">
+                  <Store className="w-3.5 h-3.5 text-primary shrink-0" />
+                  <span className="break-words">{businessName}</span>
                 </span>
               </div>
 
               {txDetails.note && (
-                <div className="flex items-center justify-between py-1 border-b border-border">
-                  <span className="text-text-muted">Reference Note</span>
-                  <span className="font-medium text-text">{txDetails.note}</span>
+                <div className="flex items-start justify-between gap-2 py-1 border-b border-border">
+                  <span className="text-text-muted shrink-0">Reference Note</span>
+                  <span className="font-medium text-text break-words text-right">{txDetails.note}</span>
                 </div>
               )}
 
@@ -290,7 +290,7 @@ function PayContent() {
             <div className="space-y-2 pt-2">
               <Link
                 href="/dashboard"
-                className="w-full inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-primary-fg font-medium py-2.5 px-4 rounded-[6px] text-xs transition-all shadow-xs"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-primary-fg font-medium py-2.5 px-4 rounded-[6px] text-xs transition-all shadow-xs"
               >
                 <span>Return to Dashboard</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -298,7 +298,7 @@ function PayContent() {
 
               <Link
                 href="/dashboard/scan"
-                className="w-full inline-flex items-center justify-center gap-2 bg-surface hover:bg-surface-subtle text-text font-medium py-2 px-4 rounded-[6px] border border-border text-xs transition-all"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-surface hover:bg-surface-subtle text-text font-medium py-2 px-4 rounded-[6px] border border-border text-xs transition-all"
               >
                 <QrCode className="w-3.5 h-3.5 text-primary" />
                 <span>Scan Another QR</span>
@@ -316,37 +316,37 @@ function PayContent() {
   const isUnauthenticated = authStatus === "unauthenticated";
 
   return (
-    <div className="min-h-screen bg-bg text-text font-sans flex flex-col items-center justify-center p-4">
+    <div className="min-h-dvh bg-bg text-text font-sans flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md space-y-4">
         {/* Main Card */}
-        <div className="bg-surface border border-border rounded-[10px] p-6 sm:p-8 shadow-xs space-y-6 relative overflow-hidden">
+        <div className="bg-surface border border-border rounded-[10px] p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6 relative overflow-hidden">
           {/* Header */}
-          <div className="flex items-center justify-between pb-4 border-b border-border">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-[6px] bg-primary/10 border border-primary/20 text-primary flex items-center justify-center">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-border">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-[6px] bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
                 <Store className="w-4 h-4" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <h1 className="text-sm font-semibold text-text">Merchant Authorization</h1>
                 <p className="text-xs text-text-muted">Verify checkout payment details</p>
               </div>
             </div>
 
-            <span className="text-[11px] font-medium bg-success-subtle/50 text-success border border-success/30 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+            <span className="text-[11px] font-medium bg-success-subtle/50 text-success border border-success/30 px-2.5 py-0.5 rounded-full flex items-center gap-1 shrink-0">
               <ShieldCheck className="w-3 h-3" /> Verified
             </span>
           </div>
 
           {/* Unauthenticated Alert */}
           {isUnauthenticated && (
-            <div className="bg-warning-subtle/50 border border-warning/30 rounded-[8px] p-3.5 flex items-center justify-between gap-3 text-xs text-text">
-              <div className="flex items-center gap-2">
+            <div className="bg-warning-subtle/50 border border-warning/30 rounded-[8px] p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-text">
+              <div className="flex items-center gap-2 min-w-0">
                 <LogIn className="w-4 h-4 text-warning shrink-0" />
                 <span>Please sign in to authorize this payment.</span>
               </div>
               <Link
                 href={`/login?callbackUrl=/pay?transactionId=${encodeURIComponent(txDetails?.transactionId || transactionId || "")}`}
-                className="bg-primary hover:bg-primary-hover text-primary-fg font-medium px-3 py-1 rounded-[4px] text-xs transition-colors shrink-0"
+                className="min-h-[36px] inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-primary-fg font-medium px-3 py-1.5 rounded-[4px] text-xs transition-colors shrink-0"
               >
                 Sign In
               </Link>
@@ -392,14 +392,14 @@ function PayContent() {
           <div className="space-y-2.5 bg-surface-subtle border border-border rounded-[8px] p-3.5 text-xs">
             <div className="flex items-center justify-between gap-2 py-1 border-b border-border">
               <span className="text-text-muted shrink-0">Transaction ID</span>
-              <div className="flex items-center gap-1.5 overflow-hidden">
-                <span className="font-mono text-[11px] text-text truncate max-w-[200px]">
+              <div className="flex items-center gap-1.5 min-w-0 justify-end">
+                <span className="font-mono text-[11px] text-text truncate max-w-[150px] sm:max-w-[200px]">
                   {txDetails?.transactionId || transactionId}
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyTransactionId}
-                  className="p-1 hover:bg-surface rounded text-text-muted hover:text-text transition-colors cursor-pointer"
+                  className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1 hover:bg-surface rounded text-text-muted hover:text-text transition-colors cursor-pointer shrink-0"
                   title="Copy Transaction ID"
                 >
                   {copied ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
@@ -411,7 +411,7 @@ function PayContent() {
               <span className="text-text-muted">Payment Source</span>
               <span className="font-medium text-text flex items-center gap-1.5">
                 <Wallet className="w-3.5 h-3.5 text-primary" />
-                Personal Wallet Ledger
+                Personal Wallet
               </span>
             </div>
 

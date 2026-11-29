@@ -75,17 +75,17 @@ export function RevenueChart() {
   const maxAmount = Math.max(...data.map((d) => d.amount), 1);
 
   return (
-    <div className="bg-surface border border-border rounded-[10px] p-6 space-y-5 font-sans">
+    <div className="bg-surface border border-border rounded-[10px] p-4 sm:p-6 space-y-5 font-sans">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-border">
         <div>
           <h3 className="text-sm font-semibold text-text">Settlement and sales velocity</h3>
           <p className="text-xs text-text-muted">7-day gross customer transaction volume</p>
         </div>
 
-        <div className="flex items-center gap-3 text-xs font-medium">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs font-medium">
           <div className="flex items-center gap-1.5 text-text-muted">
-            <Calendar className="w-3.5 h-3.5 text-text-faint" />
+            <Calendar className="w-3.5 h-3.5 text-text-faint shrink-0" />
             <span>7-day volume:</span>
             <Amount value={totalWeekly} size="sm" weight="medium" />
           </div>
@@ -110,13 +110,13 @@ export function RevenueChart() {
       </div>
 
       {/* Active Bar Inspector Banner */}
-      <div className="h-8 bg-surface-subtle border border-border rounded-[6px] px-3 flex items-center justify-between text-xs">
+      <div className="min-h-8 h-auto bg-surface-subtle border border-border rounded-[6px] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
         {activeBar !== null && data[activeBar] ? (
           <>
             <span className="text-text-muted">
               <strong className="text-text">{data[activeBar].day}</strong> Activity:
             </span>
-            <div className="flex items-center gap-3 font-mono font-medium">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 font-mono font-medium">
               <span className="text-primary">
                 Volume: <Amount value={data[activeBar].amount} size="xs" weight="semibold" />
               </span>
@@ -127,24 +127,27 @@ export function RevenueChart() {
           </>
         ) : (
           <span className="text-text-faint text-[11px]">
-            Hover over any day column to inspect gross volume and order counts.
+            Tap or hover over any day column to inspect gross volume and order counts.
           </span>
         )}
       </div>
 
       {/* Bar Chart Container */}
       <div className="pt-2">
-        <div className="h-44 flex items-end justify-between gap-2 sm:gap-4 px-2 border-b border-border pb-2">
+        <div className="h-44 flex items-end justify-between gap-1.5 sm:gap-4 px-1 sm:px-2 border-b border-border pb-2">
           {data.map((item, idx) => {
             const heightPct = Math.round(((item.amount || 0) / maxAmount) * 100);
             const isHovered = activeBar === idx;
 
             return (
-              <div
+              <button
+                type="button"
                 key={item.day}
                 onMouseEnter={() => setActiveBar(idx)}
                 onMouseLeave={() => setActiveBar(null)}
-                className="flex-1 flex flex-col items-center gap-2 group cursor-pointer"
+                onClick={() => setActiveBar(isHovered ? null : idx)}
+                className="flex-1 min-w-0 flex flex-col items-center gap-2 group cursor-pointer focus:outline-none"
+                aria-label={`${item.day}: ₹${item.amount}, ${item.transactions} orders`}
               >
                 <div className="w-full max-w-[42px] bg-surface-subtle rounded-t-[4px] overflow-hidden h-32 flex items-end justify-center p-1 border-x border-t border-border">
                   <div
@@ -166,7 +169,7 @@ export function RevenueChart() {
                 >
                   {item.day}
                 </span>
-              </div>
+              </button>
             );
           })}
         </div>

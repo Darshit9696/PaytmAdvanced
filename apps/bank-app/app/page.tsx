@@ -11,24 +11,25 @@ export default function BankAppHome() {
     ? `${userAppUrl.replace(/\/+$/, "")}/dashboard`
     : "#";
   return (
-    <div className="min-h-screen bg-bg text-text font-sans flex flex-col justify-between">
+    <div className="min-h-dvh bg-bg text-text font-sans flex flex-col justify-between">
       {/* Header */}
-      <header className="w-full bg-surface border-b border-border py-4 px-6 md:px-12 flex items-center justify-between shadow-xs">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center font-bold tracking-tight text-base text-text">
+      <header className="w-full bg-surface border-b border-border py-3 sm:py-4 px-4 sm:px-6 md:px-12 flex flex-wrap items-center justify-between gap-2 shadow-xs">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="flex items-center font-bold tracking-tight text-base text-text shrink-0">
             <span>HDFC Bank</span>
           </div>
-          <div className="h-4 w-px bg-border" />
-          <span className="text-[11px] font-mono text-text-muted uppercase tracking-wider">
+          <div className="hidden sm:block h-4 w-px bg-border" />
+          <span className="hidden sm:inline text-[11px] font-mono text-text-muted uppercase tracking-wider truncate">
             Simulated Core Banking
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <ThemeToggle variant="icon" />
-          <div className="flex items-center gap-1.5 text-xs text-text-muted bg-surface-subtle border border-border px-3 py-1 rounded-full">
-            <Lock className="w-3.5 h-3.5 text-primary" />
-            <span>256-bit Encrypted Session</span>
+          <div className="flex items-center gap-1.5 text-xs text-text-muted bg-surface-subtle border border-border px-2.5 sm:px-3 py-1 rounded-full">
+            <Lock className="w-3.5 h-3.5 text-primary shrink-0" />
+            <span className="hidden sm:inline">256-bit Encrypted Session</span>
+            <span className="sm:hidden">Encrypted</span>
           </div>
         </div>
       </header>

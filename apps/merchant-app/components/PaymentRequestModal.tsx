@@ -37,17 +37,18 @@ export function PaymentRequestModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs font-sans">
-      <div className="w-full max-w-md bg-surface border border-border rounded-[16px] shadow-lg overflow-hidden relative space-y-5 p-6 sm:p-7">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/40 backdrop-blur-xs font-sans">
+      <div className="w-full max-w-md max-h-[calc(100dvh-1.5rem)] overflow-y-auto bg-surface border border-border rounded-[16px] shadow-lg relative space-y-5 p-4 sm:p-7">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-border pb-3.5">
-          <div>
+        <div className="flex items-center justify-between gap-2 border-b border-border pb-3.5">
+          <div className="min-w-0">
             <h3 className="text-sm font-semibold text-text">Customer payment request</h3>
             <p className="text-xs text-text-muted">Dynamic point-of-sale checkout</p>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-text-muted hover:text-text hover:bg-surface-subtle rounded-[6px] transition-colors cursor-pointer border border-border"
+            className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 text-text-muted hover:text-text hover:bg-surface-subtle rounded-[6px] transition-colors cursor-pointer border border-border shrink-0"
+            aria-label="Close modal"
           >
             <X className="w-4 h-4" />
           </button>
@@ -55,20 +56,20 @@ export function PaymentRequestModal({
 
         {/* Business & Amount Info */}
         <div className="text-center space-y-1.5">
-          <p className="text-xs font-medium text-text-muted">{businessName}</p>
+          <p className="text-xs font-medium text-text-muted break-words">{businessName}</p>
           <div>
             <Amount value={displayAmount} size="3xl" weight="semibold" />
           </div>
           {description && (
-            <p className="text-xs text-primary bg-primary/10 border border-primary/20 px-2.5 py-0.5 rounded-md inline-block font-medium">
+            <p className="text-xs text-primary bg-primary/10 border border-primary/20 px-2.5 py-0.5 rounded-md inline-block font-medium break-words max-w-full">
               {description}
             </p>
           )}
         </div>
 
         {/* Real QR Code Graphic */}
-        <div className="bg-surface-subtle border border-border rounded-[10px] p-5 flex flex-col items-center justify-center space-y-3">
-          <div className="w-40 h-40 bg-white p-2.5 rounded-[8px] border border-border flex items-center justify-center">
+        <div className="bg-surface-subtle border border-border rounded-[10px] p-4 sm:p-5 flex flex-col items-center justify-center space-y-3">
+          <div className="w-40 h-40 max-w-full bg-white p-2.5 rounded-[8px] border border-border flex items-center justify-center">
             <QRCodeSVG
               value={paymentUrl}
               size={144}
@@ -77,9 +78,9 @@ export function PaymentRequestModal({
             />
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] text-text-muted font-mono">
-            <span>Payment ID:</span>
-            <span className="font-semibold text-text">{transactionId}</span>
+          <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-text-muted font-mono max-w-full">
+            <span className="shrink-0">Payment ID:</span>
+            <span className="font-semibold text-text break-all text-center">{transactionId}</span>
           </div>
         </div>
 

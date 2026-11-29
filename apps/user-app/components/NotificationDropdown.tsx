@@ -28,7 +28,7 @@ export function NotificationDropdown({
     <div
       role="dialog"
       aria-label="Notifications panel"
-      className="absolute right-0 top-full mt-2 w-[340px] sm:w-[380px] max-w-[calc(100vw-2rem)] bg-surface border border-border rounded-md shadow-modal z-50 overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150"
+      className="fixed left-4 right-4 top-[4.25rem] w-auto sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[380px] sm:max-w-[calc(100vw-2rem)] bg-surface border border-border rounded-md shadow-modal z-50 overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150"
     >
       {/* Dropdown Header */}
       <div className="px-4 py-3 bg-surface-subtle border-b border-border flex items-center justify-between">
@@ -56,7 +56,7 @@ export function NotificationDropdown({
       </div>
 
       {/* Dropdown Body */}
-      <div className="flex-1 max-h-[360px] overflow-y-auto divide-y divide-border">
+      <div className="flex-1 max-h-[min(360px,calc(100dvh-10rem))] overflow-y-auto divide-y divide-border">
         {/* Loading */}
         {loading && notifications.length === 0 && (
           <div className="p-4 space-y-3">

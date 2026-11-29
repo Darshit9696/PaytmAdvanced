@@ -63,11 +63,11 @@ export default function WithdrawMoneyPage() {
         {/* Main Container Card */}
         <div className="bg-surface border border-border rounded-[10px] overflow-hidden shadow-xs">
           {/* Header Banner */}
-          <div className="bg-surface-subtle border-b border-border p-5 flex items-center gap-3.5">
+          <div className="bg-surface-subtle border-b border-border p-4 sm:p-5 flex items-center gap-3.5">
             <div className="w-10 h-10 rounded-[8px] bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
               <ArrowDownLeft className="w-5 h-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h2 className="text-sm font-semibold text-text">Bank account payout</h2>
               <p className="text-xs text-text-muted mt-0.5">
                 Transfer funds from your digital wallet balance to your linked bank account.
@@ -76,14 +76,14 @@ export default function WithdrawMoneyPage() {
           </div>
 
           {/* Form Content */}
-          <form onSubmit={handleWithdraw} className="p-6 space-y-5">
+          <form onSubmit={handleWithdraw} className="p-4 sm:p-6 space-y-5">
             {/* Amount Input Section */}
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-text-muted block">
                 Withdrawal amount
               </label>
               <div className="relative flex items-center bg-surface border border-border rounded-[8px] px-4 py-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/10 transition-all shadow-xs">
-                <span className="text-2xl font-mono text-text-muted mr-2 font-medium">₹</span>
+                <span className="text-2xl font-mono text-text-muted mr-2 font-medium shrink-0">₹</span>
                 <input
                   type="number"
                   min="1"
@@ -96,7 +96,7 @@ export default function WithdrawMoneyPage() {
                       setAmount(val);
                     }
                   }}
-                  className="w-full text-2xl font-semibold font-mono tabular-nums text-text bg-transparent outline-none placeholder-text-faint"
+                  className="w-full min-w-0 text-2xl font-semibold font-mono tabular-nums text-text bg-transparent outline-none placeholder-text-faint"
                   autoFocus
                   required
                 />
@@ -116,7 +116,7 @@ export default function WithdrawMoneyPage() {
                       key={val}
                       type="button"
                       onClick={() => setAmount(val.toString())}
-                      className={`py-2 px-3 rounded-[6px] text-xs font-mono font-medium transition-all cursor-pointer ${
+                      className={`min-h-[44px] sm:min-h-0 py-2 px-2 sm:px-3 rounded-[6px] text-xs font-mono font-medium transition-all cursor-pointer ${
                         isActive
                           ? "bg-primary text-primary-fg shadow-xs border border-primary"
                           : "bg-surface-subtle text-text border border-border hover:bg-surface"
@@ -131,13 +131,13 @@ export default function WithdrawMoneyPage() {
 
             {/* Destination Account Info (Flat row, no card-in-card) */}
             <div className="pt-2 border-t border-border flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-[6px] bg-primary/10 text-primary flex items-center justify-center border border-primary/20">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-8 h-8 rounded-[6px] bg-primary/10 text-primary flex items-center justify-center border border-primary/20 shrink-0">
                   <Building2 className="w-4 h-4" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-xs font-medium text-text">Destination account</p>
-                  <p className="text-xs text-text-muted font-mono mt-0.5">
+                  <p className="text-xs text-text-muted font-mono mt-0.5 break-words">
                     HDFC Bank ••••• 4092 (IFSC: HDFC0001234)
                   </p>
                 </div>
@@ -165,12 +165,12 @@ export default function WithdrawMoneyPage() {
             </div>
 
             {/* Bottom Action Buttons */}
-            <div className="pt-2 flex flex-col sm:flex-row gap-3">
+            <div className="pt-2 flex flex-col-reverse sm:flex-row gap-3">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => router.push("/dashboard")}
-                className="sm:w-auto"
+                className="w-full sm:w-auto"
               >
                 Cancel
               </Button>
@@ -180,10 +180,10 @@ export default function WithdrawMoneyPage() {
                 variant="primary"
                 disabled={numericAmount <= 0 || loading}
                 loading={loading}
-                className="flex-1"
+                className="w-full sm:flex-1"
               >
                 <span>{loading ? "Processing..." : "Initiate Bank Payout"}</span>
-                <ArrowRight className="w-4 h-4 ml-1.5" />
+                <ArrowRight className="w-4 h-4 ml-1.5 shrink-0" />
               </Button>
             </div>
           </form>

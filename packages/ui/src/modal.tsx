@@ -61,7 +61,7 @@ export const Modal: React.FC<ModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto animate-in fade-in duration-150"
     >
       {/* Backdrop */}
       <div
@@ -73,12 +73,12 @@ export const Modal: React.FC<ModalProps> = ({
       {/* Dialog container */}
       <div
         ref={modalRef}
-        className={`relative w-full bg-surface border border-border rounded-lg shadow-2xl z-10 overflow-hidden transform transition-all duration-200 animate-in zoom-in-95 ${maxWidthClasses[maxWidth]} ${className}`}
+        className={`relative w-full max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] flex flex-col bg-surface border border-border rounded-lg shadow-2xl z-10 overflow-hidden transform transition-all duration-200 animate-in zoom-in-95 ${maxWidthClasses[maxWidth]} ${className}`}
       >
         {/* Header */}
         {(title || description) && (
-          <div className="px-6 pt-6 pb-4 border-b border-border flex items-start justify-between gap-4">
-            <div>
+          <div className="px-4 sm:px-6 pt-4 sm:pt-6 pb-3 sm:pb-4 border-b border-border flex items-start justify-between gap-4 shrink-0">
+            <div className="min-w-0">
               {title && (
                 <h2 className="text-base font-semibold text-text tracking-tight">
                   {title}
@@ -92,7 +92,7 @@ export const Modal: React.FC<ModalProps> = ({
             </div>
             <button
               onClick={onClose}
-              className="p-1 rounded-sm text-text-faint hover:text-text hover:bg-surface-subtle transition-colors cursor-pointer"
+              className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 sm:p-1 -mr-2 -mt-1 sm:mr-0 sm:mt-0 rounded-sm text-text-faint hover:text-text hover:bg-surface-subtle transition-colors cursor-pointer shrink-0"
               aria-label="Close dialog"
             >
               <X className="w-4 h-4" />
@@ -101,11 +101,11 @@ export const Modal: React.FC<ModalProps> = ({
         )}
 
         {/* Content body */}
-        <div className="p-6">{children}</div>
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1">{children}</div>
 
         {/* Footer */}
         {footer && (
-          <div className="px-6 py-4 bg-surface-subtle/60 border-t border-border flex items-center justify-end gap-3">
+          <div className="px-4 sm:px-6 py-3 sm:py-4 bg-surface-subtle/60 border-t border-border flex flex-wrap items-center justify-end gap-3 shrink-0">
             {footer}
           </div>
         )}

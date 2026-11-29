@@ -25,7 +25,7 @@ export default function UserAppMerchantGatewayPage() {
       {/* Gateway Options Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* Option 1: Login to Existing Merchant Account */}
-        <div className="bg-surface border border-border rounded-[10px] p-6 shadow-xs space-y-4 flex flex-col justify-between group">
+        <div className="bg-surface border border-border rounded-[10px] p-4 sm:p-6 shadow-xs space-y-4 flex flex-col justify-between group">
           <div className="space-y-3.5">
             <div className="w-11 h-11 rounded-[8px] bg-primary/10 text-primary border border-primary/20 flex items-center justify-center font-bold">
               <Store className="w-5 h-5" />
@@ -41,7 +41,7 @@ export default function UserAppMerchantGatewayPage() {
           </div>
           <a
             href={merchantLoginUrl}
-            className="inline-flex items-center justify-center gap-2 w-full bg-surface-subtle hover:bg-surface text-text border border-border hover:border-border-strong font-medium py-2.5 px-4 rounded-[6px] text-xs transition-all shadow-xs"
+            className="inline-flex items-center justify-center gap-2 w-full min-h-[44px] sm:min-h-0 bg-surface-subtle hover:bg-surface text-text border border-border hover:border-border-strong font-medium py-2.5 px-4 rounded-[6px] text-xs transition-all shadow-xs"
           >
             <span>Open Merchant Sign In</span>
             <ArrowRight className="w-3.5 h-3.5 text-primary" />
@@ -49,7 +49,7 @@ export default function UserAppMerchantGatewayPage() {
         </div>
 
         {/* Option 2: Register New Merchant Account */}
-        <div className="bg-surface border border-border rounded-[10px] p-6 shadow-xs space-y-4 flex flex-col justify-between group">
+        <div className="bg-surface border border-border rounded-[10px] p-4 sm:p-6 shadow-xs space-y-4 flex flex-col justify-between group">
           <div className="space-y-3.5">
             <div className="w-11 h-11 rounded-[8px] bg-accent/20 text-primary border border-accent/40 flex items-center justify-center font-bold">
               <Building2 className="w-5 h-5" />
@@ -65,7 +65,7 @@ export default function UserAppMerchantGatewayPage() {
           </div>
           <a
             href={merchantSignupUrl}
-            className="inline-flex items-center justify-center gap-2 w-full bg-primary hover:bg-primary-hover text-primary-fg font-medium py-2.5 px-4 rounded-[6px] text-xs transition-all shadow-xs"
+            className="inline-flex items-center justify-center gap-2 w-full min-h-[44px] sm:min-h-0 bg-primary hover:bg-primary-hover text-primary-fg font-medium py-2.5 px-4 rounded-[6px] text-xs transition-all shadow-xs"
           >
             <span>Register Merchant Account</span>
             <ArrowRight className="w-3.5 h-3.5" />

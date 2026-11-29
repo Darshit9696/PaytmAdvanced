@@ -116,29 +116,30 @@ function PayoutGatewayContent() {
   const bankBal = userData?.bankAccount?.balance ?? 24590.5;
 
   return (
-    <div className="min-h-screen bg-bg text-text font-sans flex flex-col justify-between">
+    <div className="min-h-dvh bg-bg text-text font-sans flex flex-col justify-between">
       {/* Simulator Warning Bar */}
       <div className="bg-amber-500/10 border-b border-amber-500/20 py-1.5 px-4 text-center text-[11px] font-medium text-amber-700 dark:text-amber-300">
         ⚠️ Simulated Core Banking Gateway — Internal Test Network (No Real Money)
       </div>
 
       {/* Top Header */}
-      <header className="w-full bg-surface border-b border-border py-4 px-6 md:px-12 flex items-center justify-between shadow-xs">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center font-semibold tracking-tight text-base text-text">
+      <header className="w-full bg-surface border-b border-border py-3 sm:py-4 px-4 sm:px-6 md:px-12 flex flex-wrap items-center justify-between gap-2 shadow-xs">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="flex items-center font-semibold tracking-tight text-base text-text shrink-0">
             <span>HDFC Bank</span>
           </div>
-          <div className="h-4 w-px bg-border" />
-          <span className="text-[11px] font-mono text-text-muted">
+          <div className="hidden sm:block h-4 w-px bg-border" />
+          <span className="hidden sm:inline text-[11px] font-mono text-text-muted truncate">
             IMPS / NEFT settlement gateway
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <ThemeToggle variant="icon" />
           <div className="flex items-center gap-1.5 text-xs text-text-muted">
-            <Lock className="w-3.5 h-3.5 text-primary" />
-            <span>Automated clearing house</span>
+            <Lock className="w-3.5 h-3.5 text-primary shrink-0" />
+            <span className="hidden sm:inline">Automated clearing house</span>
+            <span className="sm:hidden">ACH</span>
           </div>
         </div>
       </header>
@@ -149,7 +150,7 @@ function PayoutGatewayContent() {
           <div className="absolute top-0 left-0 right-0 h-1 bg-primary" />
 
           {/* Banner */}
-          <div className="bg-surface-subtle border-b border-border p-5 text-center space-y-1">
+          <div className="bg-surface-subtle border-b border-border p-4 sm:p-5 text-center space-y-1">
             <span className="text-xs font-medium text-text-muted block">
               Simulated bank account payout
             </span>
@@ -160,7 +161,7 @@ function PayoutGatewayContent() {
           </div>
 
           {/* Body Content */}
-          <div className="p-6 space-y-5">
+          <div className="p-4 sm:p-6 space-y-5">
             {errorMsg && (
               <div className="p-3 bg-danger-subtle/50 border border-danger/30 rounded-[8px] text-xs text-danger">
                 {errorMsg}
@@ -169,23 +170,23 @@ function PayoutGatewayContent() {
 
             {/* Account Details (Flat definition list, no card-in-card) */}
             <dl className="divide-y divide-border text-xs">
-              <div className="flex justify-between items-center py-2.5 first:pt-0">
-                <dt className="text-text-muted">Beneficiary</dt>
-                <dd className="font-medium text-text">{userName}</dd>
+              <div className="flex justify-between items-center gap-2 py-2.5 first:pt-0">
+                <dt className="text-text-muted shrink-0">Beneficiary</dt>
+                <dd className="font-medium text-text truncate text-right">{userName}</dd>
               </div>
-              <div className="flex justify-between items-center py-2.5">
-                <dt className="text-text-muted">Target account</dt>
+              <div className="flex justify-between items-center gap-2 py-2.5">
+                <dt className="text-text-muted shrink-0">Target account</dt>
                 <dd className="font-mono text-text">HDFC {getMaskedAccount(accNumber)}</dd>
               </div>
-              <div className="flex justify-between items-center py-2.5">
-                <dt className="text-text-muted">Current balance</dt>
+              <div className="flex justify-between items-center gap-2 py-2.5">
+                <dt className="text-text-muted shrink-0">Current balance</dt>
                 <dd className="font-mono text-text">
                   <Amount value={bankBal} size="xs" weight="medium" />
                 </dd>
               </div>
-              <div className="flex justify-between items-center py-2.5 last:pb-0">
-                <dt className="text-text-muted">Transaction token</dt>
-                <dd className="font-mono text-[11px] text-primary truncate max-w-[180px]">
+              <div className="flex justify-between items-center gap-2 py-2.5 last:pb-0">
+                <dt className="text-text-muted shrink-0">Transaction token</dt>
+                <dd className="font-mono text-[11px] text-primary truncate max-w-[160px] sm:max-w-[180px]">
                   {token || "TEST_TOKEN"}
                 </dd>
               </div>
@@ -211,7 +212,7 @@ function PayoutGatewayContent() {
             {step === "webhook" && (
               <div className="bg-success-subtle/50 border border-success/30 rounded-[8px] p-4 text-center space-y-2">
                 <ShieldCheck className="w-6 h-6 text-success mx-auto" />
-                <p className="text-xs font-semibold text-success">Ledger Webhook Acknowledged!</p>
+                <p className="text-xs font-semibold text-success">Off-Ramp Webhook Acknowledged!</p>
                 <p className="text-[11px] text-text-muted">Wallet balance deduction permanently logged</p>
               </div>
             )}

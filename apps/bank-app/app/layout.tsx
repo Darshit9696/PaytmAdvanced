@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeScript, ThemeProvider } from "@repo/ui";
 import "./globals.css";
@@ -18,6 +18,12 @@ export const metadata: Metadata = {
   description: "Simulated NetBanking gateway for deposit and payout webhook settlement",
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export default function RootLayout({
   children,
 }: {
@@ -28,7 +34,7 @@ export default function RootLayout({
       <head>
         <ThemeScript />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen bg-bg text-text font-sans`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-dvh bg-bg text-text font-sans`}>
         <ThemeProvider defaultTheme="system">
           {children}
         </ThemeProvider>

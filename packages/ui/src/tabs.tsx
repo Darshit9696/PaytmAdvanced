@@ -36,7 +36,7 @@ export function Tabs<T extends string = string>({
   return (
     <div
       role="tablist"
-      className={`inline-flex items-center bg-surface-subtle border border-border rounded-sm ${sizeClasses[size]} ${className}`}
+      className={`inline-flex max-w-full overflow-x-auto items-center bg-surface-subtle border border-border rounded-sm ${sizeClasses[size]} ${className}`}
     >
       {tabs.map((tab) => {
         const isActive = tab.id === activeId;
@@ -46,7 +46,7 @@ export function Tabs<T extends string = string>({
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(tab.id)}
-            className={`flex items-center gap-1.5 font-medium rounded-xs transition-all duration-150 cursor-pointer select-none ${
+            className={`min-h-[44px] sm:min-h-0 flex items-center gap-1.5 font-medium rounded-xs transition-all duration-150 cursor-pointer select-none whitespace-nowrap ${
               itemSizeClasses[size]
             } ${
               isActive

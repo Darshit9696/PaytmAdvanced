@@ -61,22 +61,22 @@ export function RecentPayments() {
   });
 
   return (
-    <div className="bg-surface border border-border rounded-[10px] p-6 space-y-5 font-sans">
+    <div className="bg-surface border border-border rounded-[10px] p-4 sm:p-6 space-y-4 sm:space-y-5 font-sans">
       {/* Header & Filter Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-border">
         <div>
           <h3 className="text-sm font-semibold text-text">Customer payment log</h3>
           <p className="text-xs text-text-muted">Live incoming customer checkout activity</p>
         </div>
 
         {/* Tab Filters */}
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <div className="flex bg-surface-subtle p-0.5 rounded-[6px] border border-border text-xs">
+        <div className="flex items-center gap-2 self-stretch sm:self-auto">
+          <div className="flex flex-1 sm:flex-initial bg-surface-subtle p-0.5 rounded-[6px] border border-border text-xs overflow-x-auto">
             {(["All", "Success", "Pending"] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setFilter(tab)}
-                className={`px-3 py-1 rounded-[4px] font-medium transition-colors cursor-pointer ${
+                className={`flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 px-3 py-1 rounded-[4px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
                   filter === tab
                     ? "bg-surface text-text border border-border font-semibold"
                     : "text-text-muted hover:text-text"
@@ -89,8 +89,9 @@ export function RecentPayments() {
 
           <button
             onClick={fetchPayments}
-            className="p-1.5 rounded-[6px] bg-surface-subtle hover:bg-surface text-text-muted hover:text-text border border-border transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 sm:p-1.5 rounded-[6px] bg-surface-subtle hover:bg-surface text-text-muted hover:text-text border border-border transition-colors cursor-pointer shrink-0"
             title="Refresh payments"
+            aria-label="Refresh payments"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
           </button>
@@ -98,8 +99,8 @@ export function RecentPayments() {
       </div>
 
       {/* Table Container */}
-      <div className="overflow-x-auto border border-border rounded-[8px]">
-        <table className="w-full text-left text-xs">
+      <div className="w-full overflow-x-auto border border-border rounded-[8px]">
+        <table className="w-full text-left text-xs whitespace-nowrap">
           <thead className="bg-surface-subtle text-text-muted text-xs font-medium border-b border-border">
             <tr>
               <th className="py-2.5 px-3.5">Transaction ID</th>

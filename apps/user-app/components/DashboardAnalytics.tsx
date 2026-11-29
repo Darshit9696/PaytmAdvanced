@@ -208,9 +208,9 @@ export function DashboardAnalytics() {
       {/* 1. Monthly Overview Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Monthly Spending Card */}
-        <div className="bg-surface border border-border rounded-[10px] p-5 flex flex-col justify-between space-y-2">
+        <div className="bg-surface border border-border rounded-[10px] p-4 sm:p-5 flex flex-col justify-between space-y-2 min-w-0">
           <span className="text-xs font-medium text-text-muted">Monthly spending</span>
-          <div>
+          <div className="min-w-0">
             <Amount value={monthlySpending.amount} size="2xl" weight="medium" />
             <p className="text-xs text-text-faint mt-1">
               Current calendar month outgoings
@@ -219,9 +219,9 @@ export function DashboardAnalytics() {
         </div>
 
         {/* Monthly Income Card */}
-        <div className="bg-surface border border-border rounded-[10px] p-5 flex flex-col justify-between space-y-2">
+        <div className="bg-surface border border-border rounded-[10px] p-4 sm:p-5 flex flex-col justify-between space-y-2 min-w-0">
           <span className="text-xs font-medium text-text-muted">Monthly income</span>
-          <div>
+          <div className="min-w-0">
             <Amount value={monthlyIncome.amount} size="2xl" weight="medium" />
             <p className="text-xs text-text-faint mt-1">
               Transfers received this month
@@ -231,7 +231,7 @@ export function DashboardAnalytics() {
       </div>
 
       {/* 2. Spending Categories Breakdown (No nested cards) */}
-      <div className="bg-surface border border-border rounded-[10px] p-5 sm:p-6 space-y-4">
+      <div className="bg-surface border border-border rounded-[10px] p-4 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-border">
           <div>
             <h3 className="text-sm font-semibold text-text">Expense categories</h3>
@@ -257,7 +257,7 @@ export function DashboardAnalytics() {
             );
 
             return (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-1">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-1">
                 {categories.map((item, idx) => {
                   const icon = CATEGORY_ICONS[item.category] || (
                     <ShoppingBag className="w-4 h-4 text-text-muted" />
@@ -267,21 +267,21 @@ export function DashboardAnalytics() {
                   return (
                     <div
                       key={item.category}
-                      className="flex flex-col justify-between space-y-2 py-1"
+                      className="flex flex-col justify-between space-y-2 py-1 min-w-0"
                     >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="text-text-muted">{icon}</span>
-                          <span className="text-xs font-medium text-text">{item.category}</span>
+                      <div className="flex items-center justify-between gap-1.5 min-w-0">
+                        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                          <span className="text-text-muted shrink-0">{icon}</span>
+                          <span className="text-xs font-medium text-text truncate">{item.category}</span>
                         </div>
-                        <span className="text-xs text-text-muted font-mono">
+                        <span className="text-xs text-text-muted font-mono shrink-0">
                           {percentage}%
                         </span>
                       </div>
 
-                      <div>
+                      <div className="min-w-0">
                         <Amount value={item.amount} size="md" weight="medium" />
-                        <p className="text-xs text-text-faint font-mono mt-0.5">
+                        <p className="text-xs text-text-faint font-mono mt-0.5 truncate">
                           {item.transactionCount}{" "}
                           {item.transactionCount === 1 ? "payment" : "payments"}
                         </p>
@@ -306,22 +306,22 @@ export function DashboardAnalytics() {
       </div>
 
       {/* 3. Cash Flow Dual Bar Chart */}
-      <div className="bg-surface border border-border rounded-[10px] p-5 sm:p-6 space-y-4">
+      <div className="bg-surface border border-border rounded-[10px] p-4 sm:p-6 space-y-4">
         {/* Chart Header & Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-border">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 border-b border-border">
           <div>
             <h3 className="text-sm font-semibold text-text">Cash flow velocity</h3>
             <p className="text-xs text-text-muted">Outgoings vs incoming volume</p>
           </div>
 
-          <div className="flex items-center gap-3 self-start sm:self-auto">
+          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
             {/* Legend */}
-            <div className="hidden sm:flex items-center gap-3 text-xs text-text-muted font-medium mr-2">
+            <div className="flex items-center gap-3 text-xs text-text-muted font-medium">
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-danger" /> Spending
+                <span className="w-2.5 h-2.5 rounded-full bg-danger shrink-0" /> Spending
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-success" /> Income
+                <span className="w-2.5 h-2.5 rounded-full bg-success shrink-0" /> Income
               </span>
             </div>
 
@@ -332,7 +332,7 @@ export function DashboardAnalytics() {
                   setChartMode("daily");
                   setHoveredIdx(null);
                 }}
-                className={`px-3 py-1 rounded-[6px] text-xs font-medium transition-colors cursor-pointer ${
+                className={`min-h-[36px] sm:min-h-0 px-3 py-1 rounded-[6px] text-xs font-medium transition-colors cursor-pointer ${
                   chartMode === "daily"
                     ? "bg-surface text-text border border-border font-semibold"
                     : "text-text-muted hover:text-text"
@@ -345,7 +345,7 @@ export function DashboardAnalytics() {
                   setChartMode("weekly");
                   setHoveredIdx(null);
                 }}
-                className={`px-3 py-1 rounded-[6px] text-xs font-medium transition-colors cursor-pointer ${
+                className={`min-h-[36px] sm:min-h-0 px-3 py-1 rounded-[6px] text-xs font-medium transition-colors cursor-pointer ${
                   chartMode === "weekly"
                     ? "bg-surface text-text border border-border font-semibold"
                     : "text-text-muted hover:text-text"
@@ -357,14 +357,14 @@ export function DashboardAnalytics() {
           </div>
         </div>
 
-        {/* Hover Detail Banner */}
-        <div className="h-9 bg-surface-subtle border border-border rounded-[8px] px-3.5 flex items-center justify-between text-xs">
+        {/* Hover / Tap Detail Banner */}
+        <div className="min-h-9 h-auto bg-surface-subtle border border-border rounded-[8px] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
           {hoveredItem ? (
             <>
               <span className="text-text-muted">
                 <strong className="text-text font-semibold">{hoveredItem.label}</strong> Summary:
               </span>
-              <div className="flex items-center gap-4 font-mono font-medium">
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4 font-mono font-medium">
                 <span className="text-danger flex items-center gap-1">
                   Spending: <Amount value={hoveredItem.spending} size="xs" weight="medium" />
                 </span>
@@ -375,26 +375,29 @@ export function DashboardAnalytics() {
             </>
           ) : (
             <span className="text-text-faint text-xs">
-              Hover over any column to inspect spending and income breakdown.
+              Tap or hover over any column to inspect spending and income breakdown.
             </span>
           )}
         </div>
 
-        {/* Visual Dual Bars Container */}
-        <div className="overflow-x-auto pb-2 scrollbar-none">
-          <div className="min-w-[500px] h-44 flex items-end justify-between gap-2 sm:gap-3 pt-6 px-2 border-b border-border">
+        {/* Visual Dual Bars Container (Responsive to container width) */}
+        <div className="w-full pb-1">
+          <div className="w-full h-44 flex items-end justify-between gap-1 sm:gap-3 pt-6 px-1 sm:px-2 border-b border-border">
             {chartItems.map((item, idx) => {
               const spendingHeight = Math.round(((item.spending || 0) / maxAmount) * 100);
               const incomeHeight = Math.round(((item.income || 0) / maxAmount) * 100);
               const isHovered = hoveredIdx === idx;
 
               return (
-                <div
+                <button
+                  type="button"
                   key={item.label + idx}
                   onMouseEnter={() => setHoveredIdx(idx)}
-                  className="flex-1 flex flex-col items-center gap-2 group cursor-pointer"
+                  onClick={() => setHoveredIdx(isHovered ? null : idx)}
+                  className="flex-1 min-w-0 flex flex-col items-center gap-2 group cursor-pointer focus:outline-none"
+                  aria-label={`${item.label}: Spending ₹${item.spending}, Income ₹${item.income}`}
                 >
-                  <div className="w-full max-w-[36px] bg-surface-subtle rounded-t-[6px] overflow-hidden h-32 flex items-end justify-center gap-1 p-1 border-x border-t border-border">
+                  <div className="w-full max-w-[36px] bg-surface-subtle rounded-t-[6px] overflow-hidden h-32 flex items-end justify-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 border-x border-t border-border">
                     {/* Spending Bar */}
                     <div
                       style={{ height: `${Math.max(spendingHeight, 4)}%` }}
@@ -423,13 +426,13 @@ export function DashboardAnalytics() {
                   </div>
 
                   <span
-                    className={`text-[10px] font-mono transition-colors truncate max-w-[48px] text-center ${
+                    className={`text-[10px] font-mono transition-colors truncate max-w-full text-center ${
                       isHovered ? "text-primary font-semibold" : "text-text-muted"
                     }`}
                   >
                     {item.label}
                   </span>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -439,17 +442,17 @@ export function DashboardAnalytics() {
       {/* 4. Top Contacts Insights */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Most Paid Contact */}
-        <div className="bg-surface border border-border rounded-[10px] p-5 space-y-4 flex flex-col justify-between">
+        <div className="bg-surface border border-border rounded-[10px] p-4 sm:p-5 space-y-4 flex flex-col justify-between min-w-0">
           <div className="pb-3 border-b border-border">
             <span className="text-xs font-medium text-text-muted">Most paid contact</span>
           </div>
 
           {data?.topFriends.mostPaid ? (
-            <div className="flex items-center justify-between gap-3 pt-1">
-              <div className="flex items-center gap-3">
+            <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 pt-1">
+              <div className="flex items-center gap-3 min-w-0">
                 <Avatar name={data.topFriends.mostPaid.name} size="lg" />
-                <div>
-                  <h4 className="text-sm font-semibold text-text">
+                <div className="min-w-0">
+                  <h4 className="text-sm font-semibold text-text truncate">
                     {data.topFriends.mostPaid.name}
                   </h4>
                   <p className="text-xs text-text-muted font-mono mt-0.5">
@@ -459,13 +462,13 @@ export function DashboardAnalytics() {
                 </div>
               </div>
 
-              <div className="text-right">
+              <div className="text-right shrink-0 ml-auto">
                 <Amount value={data.topFriends.mostPaid.totalAmount} size="md" weight="medium" />
                 <Link
                   href={`/dashboard/transfer?id=${data.topFriends.mostPaid.id}&name=${encodeURIComponent(
                     data.topFriends.mostPaid.name
                   )}`}
-                  className="inline-flex items-center gap-1 text-xs text-primary hover:underline font-medium mt-1"
+                  className="inline-flex items-center gap-1 text-xs text-primary hover:underline font-medium mt-1 min-h-[32px]"
                 >
                   <span>Send again</span>
                   <Send className="w-3 h-3" />
@@ -481,17 +484,17 @@ export function DashboardAnalytics() {
         </div>
 
         {/* Top Income Source */}
-        <div className="bg-surface border border-border rounded-[10px] p-5 space-y-4 flex flex-col justify-between">
+        <div className="bg-surface border border-border rounded-[10px] p-4 sm:p-5 space-y-4 flex flex-col justify-between min-w-0">
           <div className="pb-3 border-b border-border">
             <span className="text-xs font-medium text-text-muted">Top income source</span>
           </div>
 
           {data?.topFriends.mostReceived ? (
-            <div className="flex items-center justify-between gap-3 pt-1">
-              <div className="flex items-center gap-3">
+            <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 pt-1">
+              <div className="flex items-center gap-3 min-w-0">
                 <Avatar name={data.topFriends.mostReceived.name} size="lg" />
-                <div>
-                  <h4 className="text-sm font-semibold text-text">
+                <div className="min-w-0">
+                  <h4 className="text-sm font-semibold text-text truncate">
                     {data.topFriends.mostReceived.name}
                   </h4>
                   <p className="text-xs text-text-muted font-mono mt-0.5">
@@ -503,7 +506,7 @@ export function DashboardAnalytics() {
                 </div>
               </div>
 
-              <div className="text-right">
+              <div className="text-right shrink-0 ml-auto">
                 <Amount value={data.topFriends.mostReceived.totalAmount} size="md" weight="medium" />
                 <span className="inline-block text-xs text-success font-medium mt-1">
                   Received in wallet

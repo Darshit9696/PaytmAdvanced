@@ -38,14 +38,14 @@ export default function LandingPage() {
     : "#";
 
   return (
-    <div className="min-h-screen bg-bg text-text selection:bg-primary selection:text-primary-fg font-sans relative">
+    <div className="min-h-dvh bg-bg text-text selection:bg-primary selection:text-primary-fg font-sans relative overflow-x-hidden">
       {/* --------------------------------------------------------------------- */}
       {/* 1. NAVBAR                                                             */}
       {/* --------------------------------------------------------------------- */}
       <header className="sticky top-0 z-50 bg-surface/90 backdrop-blur-md border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2.5">
+          <Link href="/" className="flex items-center gap-2.5 min-h-[44px]">
             <div className="w-9 h-9 rounded-[8px] bg-primary flex items-center justify-center text-primary-fg shadow-xs">
               <Scale className="w-4 h-4 text-accent" />
             </div>
@@ -63,7 +63,7 @@ export default function LandingPage() {
               Account Types
             </a>
             <a href="#security" className="hover:text-text transition-colors">
-              Ledger Security
+              Security
             </a>
           </nav>
 
@@ -85,41 +85,45 @@ export default function LandingPage() {
           </div>
 
           {/* Mobile Menu Button */}
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 text-text-muted hover:text-text rounded-[6px] border border-border"
-            aria-label="Toggle menu"
-          >
-            {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          <div className="flex items-center gap-2 md:hidden">
+            <ThemeToggle variant="icon" />
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 text-text-muted hover:text-text rounded-[6px] border border-border cursor-pointer"
+              aria-label="Toggle menu"
+              aria-expanded={isMobileMenuOpen}
+            >
+              {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
 
         {/* Mobile Dropdown Menu */}
         {isMobileMenuOpen && (
-          <div className="md:hidden bg-surface border-b border-border px-4 pt-3 pb-6 space-y-3">
+          <div className="md:hidden bg-surface border-b border-border px-4 pt-3 pb-6 space-y-2 max-h-[calc(100dvh-4rem)] overflow-y-auto">
             <a
               href="#features"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block px-3 py-2 text-sm font-medium text-text hover:bg-surface-subtle rounded-[6px]"
+              className="flex items-center min-h-[44px] px-3 py-2 text-sm font-medium text-text hover:bg-surface-subtle rounded-[6px]"
             >
               Platform Features
             </a>
             <a
               href="#account-choice"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block px-3 py-2 text-sm font-medium text-text hover:bg-surface-subtle rounded-[6px]"
+              className="flex items-center min-h-[44px] px-3 py-2 text-sm font-medium text-text hover:bg-surface-subtle rounded-[6px]"
             >
               Account Types
             </a>
             <a
               href="#security"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block px-3 py-2 text-sm font-medium text-text hover:bg-surface-subtle rounded-[6px]"
+              className="flex items-center min-h-[44px] px-3 py-2 text-sm font-medium text-text hover:bg-surface-subtle rounded-[6px]"
             >
-              Ledger Security
+              Security
             </a>
 
-            <div className="pt-3 border-t border-border flex items-center justify-between px-1 text-xs">
+            <div className="pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
               <span className="text-text-muted font-medium">Color theme</span>
               <ThemeToggle variant="segmented" />
             </div>
@@ -127,14 +131,14 @@ export default function LandingPage() {
             <div className="pt-2 border-t border-border flex flex-col gap-2">
               <Link
                 href="/login"
-                className="w-full text-center px-4 py-2 text-xs font-medium text-text bg-surface-subtle border border-border rounded-[6px]"
+                className="w-full min-h-[44px] flex items-center justify-center px-4 py-2 text-xs font-medium text-text bg-surface-subtle border border-border rounded-[6px]"
               >
                 Sign In
               </Link>
               <a
                 href="#account-choice"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="w-full text-center px-4 py-2 text-xs font-medium text-primary-fg bg-primary rounded-[6px]"
+                className="w-full min-h-[44px] flex items-center justify-center px-4 py-2 text-xs font-medium text-primary-fg bg-primary rounded-[6px]"
               >
                 Get Started
               </a>
@@ -146,29 +150,29 @@ export default function LandingPage() {
       {/* --------------------------------------------------------------------- */}
       {/* 2. HERO SECTION                                                       */}
       {/* --------------------------------------------------------------------- */}
-      <section className="pt-16 pb-20 md:pt-24 md:pb-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+      <section className="pt-10 pb-14 sm:pt-16 sm:pb-20 md:pt-24 md:pb-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-10 items-center">
           {/* Left Hero Content */}
-          <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-xs font-medium text-amber-700 dark:text-amber-300 shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-              <span>Payments Simulator • Virtual Ledger (No Real Money)</span>
+          <div className="lg:col-span-7 space-y-5 sm:space-y-6 text-center lg:text-left">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-xs font-medium text-amber-700 dark:text-amber-300 shadow-xs max-w-full">
+              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
+              <span className="truncate">Payments Simulator • Virtual Wallet (No Real Money)</span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-text leading-[1.12]">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-text leading-[1.12]">
               Payments made simple.
               <br />
               <span className="text-primary font-normal">Every rupee accounted for.</span>
             </h1>
 
-            <p className="text-base sm:text-lg text-text-muted max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
-              Send money peer-to-peer, manage your protected wallet balance, and collect customer checkout payments with an immutable, balanced ledger.
+            <p className="text-sm sm:text-lg text-text-muted max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
+              Send money peer-to-peer, manage your protected wallet balance, and collect customer checkout payments with an immutable, balanced system.
             </p>
 
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
               <a
                 href="#account-choice"
-                className="w-full sm:w-auto px-6 py-3 text-xs font-medium text-primary-fg bg-primary hover:bg-primary-hover rounded-[6px] shadow-xs transition-all flex items-center justify-center gap-2"
+                className="w-full sm:w-auto min-h-[44px] px-6 py-3 text-xs font-medium text-primary-fg bg-primary hover:bg-primary-hover rounded-[6px] shadow-xs transition-all flex items-center justify-center gap-2"
               >
                 <span>Open An Account</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -176,7 +180,7 @@ export default function LandingPage() {
 
               <Link
                 href="/login"
-                className="w-full sm:w-auto px-6 py-3 text-xs font-medium text-text bg-surface border border-border hover:bg-surface-subtle rounded-[6px] shadow-xs transition-all flex items-center justify-center gap-1.5"
+                className="w-full sm:w-auto min-h-[44px] px-6 py-3 text-xs font-medium text-text bg-surface border border-border hover:bg-surface-subtle rounded-[6px] shadow-xs transition-all flex items-center justify-center gap-1.5"
               >
                 <span>Instant Demo Login</span>
                 <span className="text-[10px] text-amber-700 dark:text-amber-300 bg-amber-500/15 px-1.5 py-0.5 rounded font-mono">No Signup</span>
@@ -207,7 +211,7 @@ export default function LandingPage() {
                     <Wallet className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-semibold text-text">Consumer ledger</h3>
+                    <h3 className="text-sm font-semibold text-text">Consumer account</h3>
                     <p className="text-[11px] text-text-muted font-mono">Personal wallet #1042</p>
                   </div>
                 </div>
@@ -219,7 +223,7 @@ export default function LandingPage() {
               {/* Balance Amount Display */}
               <div className="space-y-1">
                 <p className="text-xs text-text-muted font-medium">
-                  Ledger balance
+                  Wallet balance
                 </p>
                 <div>
                   <Amount value={124500.0} size="3xl" weight="semibold" />
@@ -298,7 +302,7 @@ export default function LandingPage() {
               </div>
               <h3 className="text-base font-semibold text-text">Instant Peer Transfers</h3>
               <p className="text-xs text-text-muted leading-relaxed">
-                Send funds to any registered mobile number or contact with zero latency. Every transfer records paired atomic debit and credit ledger rows.
+                Send funds to any registered mobile number or contact with zero latency. Every transfer executes atomically with full consistency.
               </p>
               <div className="pt-2">
                 <span className="text-[11px] font-mono text-primary font-medium">Idempotency-guaranteed</span>
@@ -310,9 +314,9 @@ export default function LandingPage() {
               <div className="w-9 h-9 rounded-[6px] bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
                 <Wallet className="w-4 h-4" />
               </div>
-              <h3 className="text-base font-semibold text-text">Protected Ledger Wallet</h3>
+              <h3 className="text-base font-semibold text-text">Protected Wallet</h3>
               <p className="text-xs text-text-muted leading-relaxed">
-                Your wallet balance is an exact, computable sum of historic ledger entries. Run live audit jobs anytime to verify that zero drift exists.
+                Your wallet balance is protected by atomic interactive transactions with strict consistency.
               </p>
               <div className="pt-2">
                 <span className="text-[11px] font-mono text-primary font-medium">Continuous audit engine</span>
@@ -387,7 +391,7 @@ export default function LandingPage() {
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Check className="w-3.5 h-3.5 text-primary shrink-0" />
-                  <span>Ledger reconciliation audit tool</span>
+                  <span>Real-time transaction history and passbook</span>
                 </li>
               </ul>
             </div>
@@ -395,13 +399,13 @@ export default function LandingPage() {
             <div className="pt-6 grid sm:grid-cols-2 gap-2.5 mt-4 border-t border-border">
               <Link
                 href="/login"
-                className="px-4 py-2 text-center text-xs font-medium text-text bg-surface-subtle hover:bg-surface border border-border rounded-[6px] transition-all shadow-xs"
+                className="min-h-[44px] sm:min-h-0 flex items-center justify-center px-4 py-2 text-center text-xs font-medium text-text bg-surface-subtle hover:bg-surface border border-border rounded-[6px] transition-all shadow-xs"
               >
                 Sign In
               </Link>
               <Link
                 href="/signup"
-                className="px-4 py-2 text-center text-xs font-medium text-primary-fg bg-primary hover:bg-primary-hover rounded-[6px] shadow-xs transition-all"
+                className="min-h-[44px] sm:min-h-0 flex items-center justify-center px-4 py-2 text-center text-xs font-medium text-primary-fg bg-primary hover:bg-primary-hover rounded-[6px] shadow-xs transition-all"
               >
                 Open Personal Account
               </Link>
@@ -450,13 +454,13 @@ export default function LandingPage() {
             <div className="pt-6 grid sm:grid-cols-2 gap-2.5 mt-4 border-t border-border">
               <a
                 href={merchantLoginUrl}
-                className="px-4 py-2 text-center text-xs font-medium text-text bg-surface-subtle hover:bg-surface border border-border rounded-[6px] transition-all shadow-xs"
+                className="min-h-[44px] sm:min-h-0 flex items-center justify-center px-4 py-2 text-center text-xs font-medium text-text bg-surface-subtle hover:bg-surface border border-border rounded-[6px] transition-all shadow-xs"
               >
                 Merchant Sign In
               </a>
               <a
                 href={merchantSignupUrl}
-                className="px-4 py-2 text-center text-xs font-medium text-primary-fg bg-primary hover:bg-primary-hover rounded-[6px] shadow-xs transition-all"
+                className="min-h-[44px] sm:min-h-0 flex items-center justify-center px-4 py-2 text-center text-xs font-medium text-primary-fg bg-primary hover:bg-primary-hover rounded-[6px] shadow-xs transition-all"
               >
                 Register Store Account
               </a>
@@ -478,7 +482,7 @@ export default function LandingPage() {
               Integrity guaranteed by design
             </h2>
             <p className="text-xs sm:text-sm text-text-muted">
-              Three strict database invariants enforce ledger correctness around the clock.
+              Strict database constraints enforce wallet correctness around the clock.
             </p>
           </div>
 
@@ -527,7 +531,7 @@ export default function LandingPage() {
                 <Scale className="w-4 h-4" />
               </div>
               <span className="text-sm font-semibold text-text">PayPulse</span>
-              <span className="text-[11px] text-text-muted">Calm Ledger Architecture</span>
+              <span className="text-[11px] text-text-muted">PayPulse Wallet Architecture</span>
             </div>
 
             <div className="flex flex-wrap gap-5 text-xs text-text-muted">
