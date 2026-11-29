@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { prisma } from "@repo/db/client";
 import { checkRateLimit, rateLimitPresets } from "@/lib/rate-limit";
+import { formatZodError, offrampSchema } from "@/lib/schemas";
 
 // User initiates withdrawal (Off-Ramp)
 //         │
@@ -33,23 +34,33 @@ export const POST = async (request: NextRequest) => {
 
     const session = await getServerSession(authOptions);
 
-    if (!session || !session.user || !session.user.id || session.user.role === "merchant") {
+    if (!session || !session.user || !session.user.id) {
         return NextResponse.json({
             error: "User not authorized"
         }, { status: 401 });
     }
 
-    const body = await request.json();
-    const amount = Number(body.amount);
+    if (session.user.role?.toUpperCase() === "MERCHANT") {
+        return NextResponse.json({
+            error: "Forbidden"
+        }, { status: 403 });
+    }
 
-    if (isNaN(amount) || amount <= 0) {
+    const body = await request.json().catch(() => null);
+    const parsed = offrampSchema.safeParse(body);
+    if (!parsed.success) {
+        const message = formatZodError(parsed.error);
         return NextResponse.json(
-            { error: "Invalid amount" },
+            { error: message, message },
             { status: 400 }
         );
     }
 
+    const { amount } = parsed.data;
     const userId = Number(session.user.id);
+    if (!Number.isInteger(userId) || userId <= 0) {
+        return NextResponse.json({ error: "Invalid user session" }, { status: 400 });
+    }
 
     // Ensure user wallet exists and has sufficient balance for prompt UX feedback
     const wallet = await prisma.wallet.findUnique({

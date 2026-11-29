@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@repo/db/client";
 import { seedUserData } from "@/lib/seed-user";
 import { checkRateLimit, rateLimitPresets } from "@/lib/rate-limit";
+import { formatZodError, userSignupSchema } from "@/lib/schemas";
 
 export const POST = async (request: Request) => {
   // 0. Rate limiting check (max 6 signup requests/min)
@@ -13,85 +14,21 @@ export const POST = async (request: Request) => {
   }
 
   try {
-    // 1. Safely parse JSON body
+    // 1. Safely parse and validate JSON body with Zod
     const body: unknown = await request.json().catch(() => null);
+    const parsed = userSignupSchema.safeParse(body);
 
-    if (
-      typeof body !== "object" ||
-      body === null ||
-      !("name" in body) ||
-      !("email" in body) ||
-      !("phone" in body) ||
-      !("password" in body)
-    ) {
-      return NextResponse.json(
-        { message: "Invalid request body", msg: "Invalid request body" },
-        { status: 400 },
-      );
+    if (!parsed.success) {
+      const msg = formatZodError(parsed.error);
+      return NextResponse.json({ message: msg, msg }, { status: 400 });
     }
 
-    const { name, email, phone, password } = body as {
-      name: unknown;
-      email: unknown;
-      phone: unknown;
-      password: unknown;
-    };
-
-    // 2. Validate types and required presence
-    if (
-      typeof name !== "string" ||
-      typeof email !== "string" ||
-      typeof phone !== "string" ||
-      typeof password !== "string"
-    ) {
-      return NextResponse.json(
-        { message: "All fields must be strings", msg: "All fields must be strings" },
-        { status: 400 },
-      );
-    }
-
-    const trimmedName = name.trim();
-    const normalizedEmail = email.trim().toLowerCase();
-    const normalizedPhone = phone.trim();
-
-    if (!trimmedName || !normalizedEmail || !normalizedPhone || !password) {
-      return NextResponse.json(
-        { message: "All fields are required", msg: "All fields are required" },
-        { status: 400 },
-      );
-    }
-
-    // 3. Validate email format
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(normalizedEmail)) {
-      return NextResponse.json(
-        { message: "Invalid email format", msg: "Invalid email format" },
-        { status: 400 },
-      );
-    }
-
-    // 4. Validate phone format (10-digit number)
-    const phoneRegex = /^\d{10}$/;
-    if (!phoneRegex.test(normalizedPhone)) {
-      return NextResponse.json(
-        {
-          message: "Phone number must be a valid 10-digit number",
-          msg: "Phone number must be a valid 10-digit number",
-        },
-        { status: 400 },
-      );
-    }
-
-    // 5. Validate password length (min 6 characters to match frontend signup form)
-    if (password.length < 6) {
-      return NextResponse.json(
-        {
-          message: "Password must be at least 6 characters long",
-          msg: "Password must be at least 6 characters long",
-        },
-        { status: 400 },
-      );
-    }
+    const {
+      name: trimmedName,
+      email: normalizedEmail,
+      phone: normalizedPhone,
+      password,
+    } = parsed.data;
 
     // 6. Check existing user
     const existingUser = await prisma.user.findFirst({

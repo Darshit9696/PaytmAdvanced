@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import { prisma } from "@repo/db/client";
 import { seedMerchantData } from "@/lib/seed-merchant";
 import { checkRateLimit, rateLimitPresets } from "@/lib/rate-limit";
+import { formatZodError, merchantSignupSchema } from "@/lib/schemas";
 
 export const POST = async (request: Request) => {
   // 0. Rate limiting check (max 6 merchant registrations/min)
@@ -12,52 +13,23 @@ export const POST = async (request: Request) => {
   }
 
   try {
-    const body = await request.json();
-    const { businessName, ownerName, email, phone, password, confirmPassword } = body;
+    const body = await request.json().catch(() => null);
+    const parsed = merchantSignupSchema.safeParse(body);
 
-    // 1. Validate required fields
-    if (!businessName || !ownerName || !email || !phone || !password || !confirmPassword) {
+    if (!parsed.success) {
       return NextResponse.json(
-        { message: "All fields are required" },
+        { message: formatZodError(parsed.error) },
         { status: 400 }
       );
     }
 
-    const emailClean = email.trim().toLowerCase();
-    const phoneClean = phone.trim();
-
-    // 2. Validate email format
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(emailClean)) {
-      return NextResponse.json(
-        { message: "Invalid email format" },
-        { status: 400 }
-      );
-    }
-
-    // 3. Validate phone format (10-digit phone number)
-    const phoneRegex = /^\d{10}$/;
-    if (!phoneRegex.test(phoneClean)) {
-      return NextResponse.json(
-        { message: "Phone number must be a valid 10-digit number" },
-        { status: 400 }
-      );
-    }
-
-    // 4. Validate password confirmation
-    if (password !== confirmPassword) {
-      return NextResponse.json(
-        { message: "Passwords do not match" },
-        { status: 400 }
-      );
-    }
-
-    if (password.length < 6) {
-      return NextResponse.json(
-        { message: "Password must be at least 6 characters long" },
-        { status: 400 }
-      );
-    }
+    const {
+      businessName,
+      ownerName,
+      email: emailClean,
+      phone: phoneClean,
+      password,
+    } = parsed.data;
 
     // 5. Check if email already exists
     const existingEmail = await prisma.merchant.findUnique({

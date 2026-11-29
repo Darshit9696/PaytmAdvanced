@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { prisma } from "@repo/db/client";
 import { checkRateLimit, rateLimitPresets } from "@/lib/rate-limit";
+import { formatZodError, onrampSchema } from "@/lib/schemas";
 
 // User clicks Add Money
         // │
@@ -33,21 +34,26 @@ export const POST = async (request: NextRequest) => {
 
     const session = await getServerSession(authOptions);
 
-    if (!session || !session.user || session.user.role === "merchant") return NextResponse.json({
-        error: "User not authorized",
-        status: 401
-    })
+    if (!session || !session.user || !session.user.id) {
+        return NextResponse.json({ error: "User not authorized" }, { status: 401 });
+    }
 
-    const { amount } = await request.json();
-    if (!amount || amount <= 0) return NextResponse.json(
-        { error: "Invalid amount" },
-        { status: 400 }
-    )
+    if (session.user.role?.toUpperCase() === "MERCHANT") {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
 
-    const user = session.user;
+    const body = await request.json().catch(() => null);
+    const parsed = onrampSchema.safeParse(body);
+    if (!parsed.success) {
+        const message = formatZodError(parsed.error);
+        return NextResponse.json({ error: message, message }, { status: 400 });
+    }
 
-    // get the user Id from the session object
-    const userId = Number(user.id);
+    const { amount } = parsed.data;
+    const userId = Number(session.user.id);
+    if (!Number.isInteger(userId) || userId <= 0) {
+        return NextResponse.json({ error: "Invalid user session" }, { status: 400 });
+    }
 
     const token = crypto.randomUUID();
     const provider = "HDFC";
@@ -63,9 +69,10 @@ export const POST = async (request: NextRequest) => {
         });
     }catch(error)
     {
+        console.error("On-ramp creation failed:", error);
         return NextResponse.json({
             error : "Error creating transaction",
-        })
+        }, { status: 500 })
     }
 
     const bankAppUrl = process.env.BANK_APP_URL || (process.env.NODE_ENV !== "production" ? "http://localhost:3001" : "");

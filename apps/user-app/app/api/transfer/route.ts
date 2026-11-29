@@ -3,6 +3,7 @@ import { performTransfer, TransferError } from "@repo/db/client";
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { checkRateLimit, rateLimitPresets } from "@/lib/rate-limit";
+import { formatZodError, transferSchema } from "@/lib/schemas";
 
 export const POST = async (request: Request) => {
     // 0. Rate limiting check (max 15 transfers/min per IP/user)
@@ -13,29 +14,50 @@ export const POST = async (request: Request) => {
 
     const session = await getServerSession(authOptions);
 
-    if (!session || !session.user || session.user.role === "merchant") {
+    if (!session || !session.user || !session.user.id) {
+        return NextResponse.json(
+            { message: "Unauthorized" },
+            { status: 401 }
+        );
+    }
+
+    if (session.user.role?.toUpperCase() === "MERCHANT") {
         return NextResponse.json(
             { message: "Merchants cannot perform personal user wallet transfers" },
             { status: 403 }
         );
     }
 
-    const senderId = session.user?.id;
-    const body = await request.json().catch(() => ({}));
-    const key = request.headers.get("Idempotency-Key");
+    const senderId = Number(session.user.id);
+    if (!Number.isInteger(senderId) || senderId <= 0) {
+        return NextResponse.json(
+            { message: "Invalid user session" },
+            { status: 400 }
+        );
+    }
 
-    if (!key) {
+    const key = request.headers.get("Idempotency-Key");
+    if (!key || !key.trim() || key.trim().length > 128) {
         return NextResponse.json({ message: "Idempotency-Key required" }, { status: 400 });
+    }
+
+    const body = await request.json().catch(() => null);
+    const parsed = transferSchema.safeParse(body);
+    if (!parsed.success) {
+        return NextResponse.json(
+            { message: formatZodError(parsed.error) },
+            { status: 400 }
+        );
     }
 
     try {
         const result = await performTransfer({
-            senderId: Number(senderId),
-            receiverId: Number(body.receiverId),
-            amount: Number(body.amount),
-            idempotencyKey: key,
-            note: body.note,
-            category: body.category,
+            senderId,
+            receiverId: parsed.data.receiverId,
+            amount: parsed.data.amount,
+            idempotencyKey: key.trim(),
+            note: parsed.data.note ?? null,
+            category: parsed.data.category ?? null,
         });
 
         return NextResponse.json({
