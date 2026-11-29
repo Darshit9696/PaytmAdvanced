@@ -35,7 +35,7 @@ function assertSafeTestDatabase() {
   if (!candidateUrl) {
     console.error(
       "❌ Refusing to run: neither TEST_DATABASE_URL nor DATABASE_URL is configured.\n" +
-        '   Set TEST_DATABASE_URL="postgresql://postgres:postgres@localhost:5432/paypulse?sslmode=disable&connection_limit=50&pool_timeout=30".'
+        '   Set TEST_DATABASE_URL="postgresql://postgres:postgres@localhost:5432/paypulse?sslmode=disable&connection_limit=50&pool_timeout=30&connect_timeout=30".'
     );
     process.exit(1);
   }
@@ -59,7 +59,7 @@ function assertSafeTestDatabase() {
     console.error(
       `❌ Refusing to run tests/load scripts against remote database host "${parsed.hostname}".\n` +
         "   Tests may only run against localhost / 127.0.0.1 or a CI service container.\n" +
-        '   Set TEST_DATABASE_URL (e.g. "postgresql://postgres:postgres@localhost:5432/paypulse?sslmode=disable&connection_limit=50&pool_timeout=30") and retry.'
+        '   Set TEST_DATABASE_URL (e.g. "postgresql://postgres:postgres@localhost:5432/paypulse?sslmode=disable&connection_limit=50&pool_timeout=30&connect_timeout=30") and retry.'
     );
     process.exit(1);
   }

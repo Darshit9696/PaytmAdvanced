@@ -206,8 +206,8 @@ The test runner ([tests/run-all.ts](tests/run-all.ts)) executes all `*.test.ts` 
 > **Remote Database Guard**: [tests/test-db-guard.ts](tests/test-db-guard.ts) refuses to run tests or load scripts against remote databases (such as Neon). Set `TEST_DATABASE_URL` (or `DATABASE_URL`) to a `localhost`, `127.0.0.1`, or CI service container Postgres instance before running tests.
 
 ```bash
-# Example using local Postgres (with explicit pool settings for concurrency tests)
-TEST_DATABASE_URL="postgresql://postgres:postgres@localhost:5432/paypulse?sslmode=disable&connection_limit=50&pool_timeout=30" npm test
+# Example using local Postgres (with explicit pool and connect timeout settings for concurrency tests)
+TEST_DATABASE_URL="postgresql://postgres:postgres@localhost:5432/paypulse?sslmode=disable&connection_limit=50&pool_timeout=30&connect_timeout=30" npm test
 
 # Run an individual test file
 npx tsx tests/checkout-race.test.ts
@@ -218,24 +218,24 @@ npx tsx tests/onramp-retry.test.ts
 
 Measured with [scripts/load-transfers.ts](scripts/load-transfers.ts) and [tests/concurrency.test.ts](tests/concurrency.test.ts) using `packages/db/src/transfer.ts` (`maxWait: 10000`, `timeout: 15000`).
 
-#### 1. Local Windows PostgreSQL 18.3 (`127.0.0.1:5433`, `connection_limit=50&pool_timeout=30`)
+#### 1. Local Windows PostgreSQL 18.3 (`127.0.0.1:5433`, `connection_limit=50&pool_timeout=30&connect_timeout=30`)
 
 | Workload | Succeeded | Failed | Latency (p50 / p95 / p99) | Wall Time | Wallet Drift |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `load-transfers.ts` — 200 concurrent, 2 wallets | `165 / 200` | `35 / 200` (`[P1001] Can't reach database server`) | `349.5 / 5048.6 / 5049.6 ms` | `5052.5 ms` | `₹0` |
-| `load-transfers.ts` — 200 concurrent, 20 wallets | `165 / 200` | `35 / 200` (`[P1001] Can't reach database server`) | `212.0 / 5067.7 / 5069.1 ms` | `5071.6 ms` | `₹0` |
-| `concurrency.test.ts` — 200 concurrent, 2 wallets | `174 / 200` | `26 / 200` (`[P1001] Can't reach database server`) | — | — | `₹0` (test fails per strict assertion) |
+| `load-transfers.ts` — 200 concurrent, 2 wallets | `178 / 200` | `22 / 200` (`[P2028]` unable to start tx within 10s) | `302.2 / 10056.5 / 10057.0 ms` | `10058.1 ms` | `₹0` |
+| `load-transfers.ts` — 200 concurrent, 20 wallets | `184 / 200` | `16 / 200` (`[P2028]` unable to start tx within 10s) | `234.9 / 10081.2 / 10082.7 ms` | `10085.4 ms` | `₹0` |
+| `concurrency.test.ts` — 200 concurrent, 2 wallets | `187 / 200` | `13 / 200` (`Transaction API error: Unable to start a transaction in the given time.`) | — | — | `₹0` (test fails per strict assertion) |
 
-*Note on local `P1001`*: `p95` and `p99` cluster right above Prisma's default 5-second connect timeout (`~5049–5069 ms`). When `PrismaClient` starts cold with `connection_limit=50` and receives 200 simultaneous calls on Windows PostgreSQL 18, cold TCP/process-spawn handshakes for the initial connection burst exceed 5s for ~13–18% of requests.
+*Note on local `P2028`*: Setting `connect_timeout=30` eliminated all `P1001` connect errors (`35/200 -> 0/200`), and `p50` dropped to `234.9–302.2 ms`. However, firing 200 simultaneous interactive `$transaction` calls from a cold 50-connection pool on Windows PostgreSQL 18 still leaves `13–22` queued callers exceeding `maxWait: 10000` ms (`p95/p99 ~10.06–10.08 s`).
 
-#### 2. Remote Neon Free-Tier WAN (`ap-southeast-1`, `connection_limit=20&pool_timeout=180`)
+#### 2. Remote / Free-Tier Neon WAN (`ap-southeast-1`, `connection_limit=20&pool_timeout=180`)
 
 | Workload | Succeeded | Failed | Latency (p50 / p95 / p99) | Wall Time | Wallet Drift |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `load-transfers.ts` — 200 concurrent, 2 wallets | `27 / 200` | `173 / 200` (`166x P2028` unable to start tx within 10s, `7x P2028` tx closed > 15s) | `10233.1 / 15933.7 / 16992.1 ms` | `16994.9 ms` | `₹0` |
 | `load-transfers.ts` — 200 concurrent, 20 wallets | `73 / 200` | `127 / 200` (`127x P2028` unable to start tx within 10s) | `10381.3 / 11073.7 / 12966.0 ms` | `13668.8 ms` | `₹0` |
 
-*Explanation of Neon `P2028`*: Each interactive `$transaction` performs multiple sequential query round-trips over WAN latency to `ap-southeast-1` while `.env` caps `connection_limit=20`. Under 200 simultaneous requests, queued callers hit `maxWait: 10000` (`Unable to start a transaction in the given time`), and in the 2-wallet scenario, row-lock serialization on the same 2 wallet rows pushes some in-flight transactions past `timeout: 15000`.
+*Explanation of remote/free-tier Neon `P2028`*: Each interactive `$transaction` performs multiple sequential query round-trips over WAN latency to `ap-southeast-1` while `.env` caps `connection_limit=20`. Under 200 simultaneous requests, queued callers hit `maxWait: 10000` (`Unable to start a transaction in the given time`), and in the 2-wallet scenario, row-lock serialization on the same 2 wallet rows pushes some in-flight transactions past `timeout: 15000`.
 
 ---
 
@@ -267,7 +267,7 @@ Measured with [scripts/load-transfers.ts](scripts/load-transfers.ts) and [tests/
 - **Shared-secret webhooks (not HMAC)**: Webhook authentication uses a static `x-webhook-secret` header compared with `timingSafeEqual` rather than per-request HMAC-SHA256 signatures and timestamps.
 - **Single outbox relay poller**: `apps/workers/src/outbox-relay.ts` polls `outbox_events` every 2s without distributed locking (`FOR UPDATE SKIP LOCKED`), so only one relay instance should run at a time.
 - **No dead-letter queue**: BullMQ retains failed jobs (`removeOnFail: false`) after 5 attempts; there is no automated DLQ consumer or replay UI.
-- **High-burst cold-connection behavior**: Under 200 simultaneous cold requests, Prisma's default 5s connect timeout can trigger `P1001` on Windows PostgreSQL 18, and WAN latency + `connection_limit=20` triggers `P2028` timeouts on Neon free tier.
+- **High-burst interactive transaction queueing**: Under 200 simultaneous cold requests, ~7–11% of queued transactions exceed `maxWait: 10000` ms (`P2028`) on local Windows PostgreSQL 18 (`connection_limit=50&pool_timeout=30&connect_timeout=30`), and WAN latency + `connection_limit=20` triggers `P2028` timeouts on remote free-tier Neon.
 
 ---
 

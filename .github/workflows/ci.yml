@@ -35,9 +35,9 @@ jobs:
 
     env:
       CI: "true"
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/paypulse?sslmode=disable&connection_limit=50&pool_timeout=30
-      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/paypulse?sslmode=disable
-      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/paypulse?sslmode=disable&connection_limit=50&pool_timeout=30
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/paypulse?sslmode=disable&connection_limit=50&pool_timeout=30&connect_timeout=30
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/paypulse?sslmode=disable&connection_limit=50&pool_timeout=30&connect_timeout=30
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/paypulse?sslmode=disable&connection_limit=50&pool_timeout=30&connect_timeout=30
       REDIS_URL: redis://localhost:6379
       NEXTAUTH_SECRET: ci-nextauth-secret
       BANK_WEBHOOK_SECRET: ci-webhook-secret
