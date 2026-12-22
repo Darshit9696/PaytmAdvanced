@@ -33,7 +33,7 @@ export const authOptions: AuthOptions = {
           },
         });
 
-        if (!existingUser) {
+        if (!existingUser || !existingUser.password || !existingUser.password.startsWith("$2")) {
           return null;
         }
 

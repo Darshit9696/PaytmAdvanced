@@ -25,7 +25,6 @@ export async function settleOnrampWebhook(token: string): Promise<OnrampWebhookR
     where: { token },
   });
 
-  // if there is a 
   if (!transaction || transaction.status !== "Success") {
     return {
       status: 400,

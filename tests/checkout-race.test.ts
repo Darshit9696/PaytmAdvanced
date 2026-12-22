@@ -177,9 +177,34 @@ async function main() {
     );
   }
 
+  if (merchantUser.password !== "!") {
+    throw new Error(
+      `Expected shadow merchant user password to be "!", got "${merchantUser.password}"`
+    );
+  }
+
+  const outboxRows = await prisma.outBox.findMany({
+    where: {
+      type: "TRANSFER_COMPLETED",
+      payLoad: JSON.stringify({
+        transactionId: txRows[0]!.id,
+        senderId: user.id,
+        receiverId: merchantUser.id,
+        amount: PAYMENT_AMOUNT,
+      }),
+    },
+  });
+
+  if (outboxRows.length !== 1) {
+    throw new Error(
+      `Expected exactly 1 TRANSFER_COMPLETED OutBox row for checkout, found ${outboxRows.length}`
+    );
+  }
+
   console.log(`   ✅ User wallet decreased once: ₹${INITIAL_USER_BALANCE} -> ₹${updatedWallet.balance}`);
   console.log(`   ✅ Merchant balance increased once: ₹${INITIAL_MERCHANT_BALANCE} -> ₹${updatedMerchant.balance}`);
-  console.log(`   ✅ Exactly 1 Transaction row created (ID: ${txRows[0]!.id}).\n`);
+  console.log(`   ✅ Exactly 1 Transaction row created (ID: ${txRows[0]!.id}).`);
+  console.log(`   ✅ Shadow user password is unusable ("!") and 1 TRANSFER_COMPLETED OutBox row created.\n`);
 }
 
 main()

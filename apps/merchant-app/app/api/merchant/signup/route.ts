@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcrypt";
 import { prisma } from "@repo/db/client";
-import { seedMerchantData } from "@/lib/seed-merchant";
 import { formatZodError, merchantSignupSchema } from "@/lib/schemas";
 
 export const POST = async (request: Request) => {
@@ -63,13 +62,6 @@ export const POST = async (request: Request) => {
         balance: 25000,
       },
     });
-
-    // 9. Auto-inject demo checkout transactions & starter revenue
-    try {
-      await seedMerchantData(merchant.id);
-    } catch (seedErr) {
-      console.error("Auto-seeding demo data failed for new merchant:", seedErr);
-    }
 
     return NextResponse.json(
       {

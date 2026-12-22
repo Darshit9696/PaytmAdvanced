@@ -5,13 +5,14 @@ A simulated multi-portal digital payments monorepo modeling consumer wallets, P2
 > [!NOTE]
 > **Simulator Only:** PayPulse handles zero real money or external bank connections. All balances (stored as whole-rupee `Int` values) and gateways are virtual test fixtures.
 
-**Repository:** [https://github.com/Darshit9696/PaytmAdvanced](https://github.com/Darshit9696/PaytmAdvanced)
+**Repository:** [https://github.com/Darshit9696/PaytmAdvanced](https://github.com/Darshit9696/PaytmAdvanced)  
+**Live Demo:** [https://paytm-advanced-n3c7.vercel.app/](https://paytm-advanced-n3c7.vercel.app/)
 
 ---
 
 ## Screenshots / Demo
 
-> *Screenshots and a live deployment URL are currently unavailable.*
+> *Screenshots are currently unavailable.*
 
 Replace the `TODO` placeholders below once screenshots are captured (e.g., under `docs/screenshots/`):
 

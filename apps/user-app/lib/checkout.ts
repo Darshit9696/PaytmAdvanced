@@ -152,18 +152,31 @@ export async function executeMerchantCheckout({
           name: currentTx.merchant.businessName,
           number: currentTx.merchant.phone,
           email: currentTx.merchant.email || null,
-          password: currentTx.merchant.password,
+          password: "!",
         },
       });
     }
 
     // 5. Create corresponding Transaction record for the paying user's history
-    await tx.transaction.create({
+    const createdTx = await tx.transaction.create({
       data: {
         senderId: userId,
         receiverId: merchantUser.id,
         amount: currentTx.amount,
         note: currentTx.note || `Payment to ${currentTx.merchant.businessName}`,
+      },
+    });
+
+    // 6. Enqueue TRANSFER_COMPLETED outbox event in the same transaction
+    await tx.outBox.create({
+      data: {
+        type: "TRANSFER_COMPLETED",
+        payLoad: JSON.stringify({
+          transactionId: createdTx.id,
+          senderId: userId,
+          receiverId: merchantUser.id,
+          amount: currentTx.amount,
+        }),
       },
     });
 

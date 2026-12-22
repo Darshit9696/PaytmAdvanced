@@ -133,28 +133,24 @@ export const POST = async (request: NextRequest) => {
 
     if (!webhookUrl) {
         console.error("USER_APP_OFFRAMP_WEBHOOK_URL is not configured");
-        return new Response("Off-ramp webhook callback URL configuration missing", { status: 500 });
-    }
-    let webhookResponse;
+    } else {
+        try {
+            const webhookResponse = await fetch(webhookUrl, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-webhook-secret": webhookSecret,
+                },
+                body: JSON.stringify({ token }),
+            });
 
-    try {
-        webhookResponse = await fetch(webhookUrl, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "x-webhook-secret": webhookSecret,
-            },
-            body: JSON.stringify({ token }),
-        });
-    } catch (error) {
-        console.error("Off-ramp webhook request failed", error);
-        return new Response("Webhook request failed", { status: 502 });
-    }
-
-    if (!webhookResponse.ok) {
-        const responseBody = await webhookResponse.text().catch(() => "");
-        console.error("Off-ramp webhook returned non-OK status", webhookResponse.status, responseBody);
-        return new Response(`Webhook failed: ${webhookResponse.status}`, { status: 502 });
+            if (!webhookResponse.ok) {
+                const responseBody = await webhookResponse.text().catch(() => "");
+                console.error("Off-ramp webhook returned non-OK status", webhookResponse.status, responseBody);
+            }
+        } catch (error) {
+            console.error("Off-ramp webhook request failed", error);
+        }
     }
 
     return NextResponse.json({
