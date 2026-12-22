@@ -3,16 +3,9 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@repo/db/client";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
-import { checkRateLimit, rateLimitPresets } from "@/lib/rate-limit";
 import { formatZodError, merchantTransactionSchema } from "@/lib/schemas";
 
 export const POST = async (request: NextRequest) => {
-    // 0. Rate limiting check (max 30 dynamic QR payment requests/min)
-    const rateLimitCheck = checkRateLimit(request, rateLimitPresets.paymentRequest);
-    if (!rateLimitCheck.success && rateLimitCheck.response) {
-        return rateLimitCheck.response;
-    }
-
     // 1. Require a valid merchant session
     const session = await getServerSession(authOptions);
     if (!session || !session.user) {

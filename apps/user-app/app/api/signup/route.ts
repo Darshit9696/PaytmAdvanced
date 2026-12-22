@@ -2,16 +2,9 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcrypt";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@repo/db/client";
-import { checkRateLimit, rateLimitPresets } from "@/lib/rate-limit";
 import { formatZodError, userSignupSchema } from "@/lib/schemas";
 
 export const POST = async (request: Request) => {
-  // 0. Rate limiting check (max 6 signup requests/min)
-  const rateLimitCheck = checkRateLimit(request, rateLimitPresets.auth);
-  if (!rateLimitCheck.success && rateLimitCheck.response) {
-    return rateLimitCheck.response;
-  }
-
   try {
     // 1. Safely parse and validate JSON body with Zod
     const body: unknown = await request.json().catch(() => null);

@@ -108,7 +108,6 @@ sequenceDiagram
 - **Webhook Authentication & Retries:** Webhook endpoints authenticate callers separately from idempotency using `x-webhook-secret` compared via `crypto.timingSafeEqual` on SHA-256 digests ([apps/user-app/lib/webhook-auth.ts](apps/user-app/lib/webhook-auth.ts)). Non-2xx responses cause `webhook-worker` to throw so BullMQ retries (5 attempts, 2s exponential backoff; failed jobs retained via `removeOnFail: false`).
 - **Input Validation:** Shared Zod schemas ([apps/user-app/lib/schemas.ts](apps/user-app/lib/schemas.ts), [apps/merchant-app/lib/schemas.ts](apps/merchant-app/lib/schemas.ts)) validate integer amounts (`1`–`1,000,000`) and string bounds across financial and signup routes.
 - **Prisma Pooling:** [packages/db/src/index.ts](packages/db/src/index.ts) caches `PrismaClient` on `globalThis` in development to prevent connection exhaustion across Next.js Fast Refresh reloads.
-- **Rate Limiting:** Sliding-window limits protect auth, financial, merchant, and bank routes via process-local `Map` storage (`lib/rate-limit.ts`).
 
 ### Concurrency Benchmark (`scripts/load-transfers.ts`, `maxWait: 10s`, `timeout: 15s`)
 
@@ -125,7 +124,6 @@ sequenceDiagram
 
 ## Known Limitations & Roadmap
 
-- **In-memory rate limiting:** Counters reside in a per-process `Map`, resetting on restart and not shared across instances. *Planned: Redis-backed rate limiter.*
 - **Shared-secret webhooks:** Uses static `x-webhook-secret` rather than HMAC-SHA256 signatures with replay-window timestamps. *Planned: HMAC-SHA256 signing.*
 - **Single outbox poller:** `outbox-relay.ts` polls every 2s without `FOR UPDATE SKIP LOCKED`; only one relay instance should run. *Planned: Multi-worker safe claiming.*
 - **No dead-letter queue (DLQ):** Exhausted BullMQ jobs stay in the failed set (`removeOnFail: false`) without a separate DLQ processor. *Planned: DLQ & replay tooling.*

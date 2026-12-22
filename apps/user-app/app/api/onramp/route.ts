@@ -3,7 +3,6 @@ import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { prisma } from "@repo/db/client";
-import { checkRateLimit, rateLimitPresets } from "@/lib/rate-limit";
 import { formatZodError, onrampSchema } from "@/lib/schemas";
 
 // User clicks Add Money
@@ -27,11 +26,6 @@ import { formatZodError, onrampSchema } from "@/lib/schemas";
 // Return token + redirect URL
 
 export const POST = async (request: NextRequest) => {
-    const rateLimitCheck = checkRateLimit(request, rateLimitPresets.financial);
-    if (!rateLimitCheck.success && rateLimitCheck.response) {
-        return rateLimitCheck.response;
-    }
-
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user || !session.user.id) {

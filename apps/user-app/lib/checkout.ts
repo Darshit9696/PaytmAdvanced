@@ -58,7 +58,11 @@ export async function executeMerchantCheckout({
       },
     });
 
+    // if no rows were updated, it means the transaction was already 
+    // claimed or completed by another request so throw an error
     if (claim.count !== 1) {
+      // Check if the tx exists and what its status is to provide 
+      // a more informative error msg
       const existing = await tx.merchantTransaction.findUnique({
         where: { transactionId: cleanTxId },
         select: { status: true },
@@ -103,7 +107,11 @@ export async function executeMerchantCheckout({
       },
     });
 
+    // if no rows were updated, it means the user does not have 
+    // enough balance to cover  the payment, so throw error
     if (debit.count === 0) {
+      // Chheck if the user wallet exists to provide a more informative
+      // error message by fetching the curr balance and including it in the error message
       const userWallet = await tx.wallet.findUnique({
         where: { userId },
         select: { id: true, balance: true },
