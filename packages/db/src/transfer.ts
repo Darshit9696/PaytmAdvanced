@@ -159,6 +159,8 @@ export async function performTransfer(params: TransferParams): Promise<TransferR
         return txn;
       },
       {
+        // maxwait for 10 seconds and timeout after 15 seconds to 
+        // prevent long running transactions from blocking other requests
         maxWait: 10000,
         timeout: 15000,
       }
@@ -171,30 +173,26 @@ export async function performTransfer(params: TransferParams): Promise<TransferR
   } catch (error: any) {
     // 5. Handle unique-constraint (P2002) race condition when parallel requests share the same idempotency key
     if (error.code === "P2002") {
-      for (let attempt = 0; attempt < 5; attempt++) {
-        const existing = await prisma.transaction.findUnique({
-          where: {
-            senderId_idempotencyKey: {
-              senderId: sId,
-              idempotencyKey: key,
-            },
+      const existing = await prisma.transaction.findUnique({
+        where: {
+          senderId_idempotencyKey: {
+            senderId: sId,
+            idempotencyKey: key,
           },
-        });
+        },
+      });
 
-        if (existing) {
-          if (existing.receiverId !== rId || Number(existing.amount) !== amount) {
-            throw new TransferError("Duplicate transfer detected, but with different details", 422);
-          }
-          return {
-            success: true,
-            transaction: existing,
-            isDuplicate: true,
-          };
+      if (existing) {
+        if (existing.receiverId !== rId || Number(existing.amount) !== amount) {
+          throw new TransferError("Duplicate transfer detected, but with different details", 422);
         }
-        await new Promise((r) => setTimeout(r, 50));
+        return {
+          success: true,
+          transaction: existing,
+          isDuplicate: true,
+        };
       }
     }
-
     throw error;
   }
 }
